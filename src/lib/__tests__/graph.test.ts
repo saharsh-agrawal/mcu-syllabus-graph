@@ -34,27 +34,49 @@ describe('MCU Syllabus Graph Integrity & Traversal', () => {
     }
   });
 
-  it('recursively pulls Blade (1998), X-Men, Elektra, and FF into Deadpool & Wolverine', () => {
-    const report = getPrerequisites('deadpool-wolverine-2024', TITLES, EDGES);
-    expect(report).not.toBeNull();
-    const ids = new Set(report!.allAncestors.map((a) => a.node.id));
+  it('recursively pulls Blade (1998), X-Men, Elektra, and FF into Deadpool & Wolverine and truncates by relevance', () => {
+    const full = getPrerequisites('deadpool-wolverine-2024', TITLES, EDGES, { scope: 'full' });
+    expect(full).not.toBeNull();
+    const fullIds = new Set(full!.allAncestors.map((a) => a.node.id));
 
-    expect(ids.has('blade-trinity-2004')).toBe(true);
-    expect(ids.has('blade-1998')).toBe(true); // indirect recursive ancestor!
-    expect(ids.has('daredevil-2003')).toBe(true); // indirect via Elektra!
-    expect(ids.has('ff-2005')).toBe(true); // indirect via FF Silver Surfer!
-    expect(ids.has('xmen-2000')).toBe(true); // indirect via DOFP/Logan!
-    expect(ids.has('loki-s1-2021')).toBe(true);
-    expect(ids.has('endgame-2019')).toBe(true);
-    expect(ids.has('new-mutants-2020')).toBe(false);
+    expect(fullIds.has('blade-trinity-2004')).toBe(true);
+    expect(fullIds.has('blade-1998')).toBe(true); // indirect recursive ancestor!
+    expect(fullIds.has('daredevil-2003')).toBe(true); // indirect via Elektra!
+    expect(fullIds.has('ff-2005')).toBe(true); // indirect via FF Silver Surfer!
+    expect(fullIds.has('xmen-2000')).toBe(true); // indirect via DOFP/Logan!
+    expect(fullIds.has('loki-s1-2021')).toBe(true);
+    expect(fullIds.has('endgame-2019')).toBe(true);
+    expect(fullIds.has('new-mutants-2020')).toBe(false);
+
+    // Bottleneck strength: Blade 1 enters D&W via recommended Blade 3 bridge, not essential
+    const blade1Entry = full!.allAncestors.find((a) => a.node.id === 'blade-1998');
+    expect(blade1Entry?.effectiveStrength).toBe('recommended');
+
+    // Balanced scope keeps multiverse bridges (Blade, X-Men, FF, Elektra) while pruning 6-hop 2008 Iron Man / Agent Carter
+    const balanced = getPrerequisites('deadpool-wolverine-2024', TITLES, EDGES, {
+      scope: 'balanced',
+    });
+    const balancedIds = new Set(balanced!.allAncestors.map((a) => a.node.id));
+    expect(balancedIds.has('blade-1998')).toBe(true);
+    expect(balancedIds.has('logan-2017')).toBe(true);
+    expect(balancedIds.has('iron-man-2008')).toBe(false);
+    expect(balancedIds.has('agent-carter-s1-2015')).toBe(false);
+
+    // Core scope gives strictly the plot-essential core
+    const core = getPrerequisites('deadpool-wolverine-2024', TITLES, EDGES, { scope: 'core' });
+    const coreIds = new Set(core!.allAncestors.map((a) => a.node.id));
+    expect(coreIds.has('deadpool-2-2018')).toBe(true);
+    expect(coreIds.has('logan-2017')).toBe(true);
+    expect(coreIds.has('loki-s1-2021')).toBe(true);
+    expect(coreIds.has('blade-1998')).toBe(false);
 
     const focusedLayout = computeFocusedLayout(
       TITLES,
       EDGES,
-      report!.subgraphNodeIds,
-      report!.subgraphEdgeIds,
+      full!.subgraphNodeIds,
+      full!.subgraphEdgeIds,
     );
-    expect(Object.keys(focusedLayout.positions).length).toBe(report!.totalTitles + 1);
+    expect(Object.keys(focusedLayout.positions).length).toBe(full!.totalTitles + 1);
     expect(focusedLayout.activeLanes.map((l) => l.id)).toEqual([
       'pre-mcu-legacy',
       'fox-xmen',

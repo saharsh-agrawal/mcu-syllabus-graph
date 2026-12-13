@@ -60,17 +60,23 @@ export interface DependencyEdge {
   bridgeDetails: BridgeDetails;
 }
 
+export type SyllabusScope = 'core' | 'balanced' | 'full';
+
 export interface PrerequisiteEntry {
   node: TitleNode;
   depth: number;
   /** Direct edges that caused this node to be included in the traversal */
   viaEdges: DependencyEdge[];
   strongestLinkType: LinkType;
-  strongestStrength: EdgeStrength;
+  /** Bottleneck edge strength along the highest-relevance path to the target */
+  effectiveStrength: EdgeStrength;
+  /** Relevance score in (0, 1] decayed across hops from the target */
+  relevanceScore: number;
 }
 
 export interface PrerequisiteReport {
   target: TitleNode;
+  scope: SyllabusScope;
   direct: PrerequisiteEntry[];
   indirect: PrerequisiteEntry[];
   allAncestors: PrerequisiteEntry[];

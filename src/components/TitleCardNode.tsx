@@ -21,7 +21,7 @@ export interface TitleCardNodeData extends Record<string, unknown> {
   depth?: number;
   directHint?: string;
   isWatched: boolean;
-  isSelected: boolean;
+  isInspected: boolean;
   onSelect: (id: string) => void;
   onToggleWatched: (id: string) => void;
 }
@@ -41,7 +41,7 @@ export function TitleCardNode({ data }: NodeProps<TitleFlowNode>) {
     depth,
     directHint,
     isWatched,
-    isSelected,
+    isInspected,
     onSelect,
     onToggleWatched,
   } = data;
@@ -69,8 +69,8 @@ export function TitleCardNode({ data }: NodeProps<TitleFlowNode>) {
     ringClass = 'border-slate-600 bg-slate-900/95 shadow-md';
   }
 
-  if (isSelected && !isTarget) {
-    ringClass += ' ring-2 ring-white/40';
+  if (isInspected && !isTarget) {
+    ringClass += ' ring-2 ring-white/60 border-white/60';
   }
 
   return (

@@ -7,6 +7,7 @@ import type {
   LinkType,
   PrerequisiteEntry,
   PrerequisiteReport,
+  SyllabusScope,
   TitleNode,
 } from '../types/mcu';
 
@@ -24,6 +25,27 @@ const STRENGTH_PRIORITY: Record<EdgeStrength, number> = {
   recommended: 2,
   cameo: 1,
 };
+
+export const SCOPE_MIN_RELEVANCE: Record<SyllabusScope, number> = {
+  core: 0.5,
+  balanced: 0.3,
+  full: 0,
+};
+
+function minStrength(a: EdgeStrength, b: EdgeStrength): EdgeStrength {
+  return STRENGTH_PRIORITY[a] <= STRENGTH_PRIORITY[b] ? a : b;
+}
+
+function getEdgeRetentionFactor(edge: DependencyEdge): number {
+  if (edge.linkType === 'sequel') {
+    if (edge.strength === 'essential') return 0.85;
+    if (edge.strength === 'recommended') return 0.6;
+    return 0.25;
+  }
+  if (edge.strength === 'essential') return 0.72;
+  if (edge.strength === 'recommended') return 0.48;
+  return 0.2;
+}
 
 export interface GraphValidationResult {
   valid: boolean;
@@ -84,7 +106,6 @@ export function validateGraph(
     adj.set(e.from, list);
   }
 
-  // DFS 3-color cycle detection
   const state = new Map<string, 0 | 1 | 2>();
   const hasCycle = (id: string): boolean => {
     const s = state.get(id) ?? 0;
@@ -114,9 +135,7 @@ export function validateGraph(
 }
 
 export interface TraversalOptions {
-  allowedStrengths?: Set<EdgeStrength>;
-  allowedLinkTypes?: Set<LinkType>;
-  maxDepth?: number;
+  scope?: SyllabusScope;
 }
 
 function emptyLaneCounts(): Record<LaneId, number> {
@@ -124,8 +143,9 @@ function emptyLaneCounts(): Record<LaneId, number> {
 }
 
 /**
- * Recursively computes all prerequisite titles leading into `targetId`.
- * Only direct edges are authored in `edges`; indirect ancestors emerge by traversal.
+ * Recursively computes prerequisite titles for `targetId` using relevance-decay
+ * propagation (`core` >= 0.50, `balanced` >= 0.30, `full` > 0) and bottleneck
+ * path strength so distant/weak chains attenuate naturally.
  */
 export function getPrerequisites(
   targetId: string,
@@ -133,46 +153,70 @@ export function getPrerequisites(
   edges: DependencyEdge[],
   options: TraversalOptions = {},
 ): PrerequisiteReport | null {
+  const scope: SyllabusScope = options.scope ?? 'full';
+  const minScore = SCOPE_MIN_RELEVANCE[scope];
   const titleMap = new Map(titles.map((t) => [t.id, t]));
   const target = titleMap.get(targetId);
   if (!target) return null;
 
   const incomingByTo = new Map<string, DependencyEdge[]>();
   for (const e of edges) {
-    if (options.allowedStrengths && !options.allowedStrengths.has(e.strength)) continue;
-    if (options.allowedLinkTypes && !options.allowedLinkTypes.has(e.linkType)) continue;
     const arr = incomingByTo.get(e.to) ?? [];
     arr.push(e);
     incomingByTo.set(e.to, arr);
   }
 
-  const minDepth = new Map<string, number>();
+  // Dijkstra-style max-relevance propagation backward from target
+  const bestScore = new Map<string, number>([[targetId, 1]]);
+  const bestBottleneck = new Map<string, EdgeStrength>([[targetId, 'essential']]);
+  const minDepth = new Map<string, number>([[targetId, 0]]);
   const viaEdgesMap = new Map<string, DependencyEdge[]>();
-  const subgraphEdgeIds = new Set<string>();
-  const queue: Array<{ id: string; depth: number }> = [{ id: targetId, depth: 0 }];
-  minDepth.set(targetId, 0);
+
+  // Priority queue (small graph, simple sorted pop is fast and deterministic)
+  const queue: Array<{ id: string; score: number; depth: number }> = [
+    { id: targetId, score: 1, depth: 0 },
+  ];
 
   while (queue.length > 0) {
+    queue.sort((a, b) => b.score - a.score);
     const current = queue.shift()!;
-    if (options.maxDepth !== undefined && current.depth >= options.maxDepth) {
-      continue;
-    }
+    const currentBest = bestScore.get(current.id) ?? 0;
+    if (current.score < currentBest - 1e-9) continue;
 
-    const incoming = incomingByTo.get(current.id) ?? [];
-    for (const edge of incoming) {
+    const currentBottleneck = bestBottleneck.get(current.id) ?? 'essential';
+
+    for (const edge of incomingByTo.get(current.id) ?? []) {
       if (!titleMap.has(edge.from)) continue;
-      subgraphEdgeIds.add(edge.id);
 
+      const candidateScore = current.score * getEdgeRetentionFactor(edge);
+      if (minScore > 0 && candidateScore < minScore - 1e-9) continue;
+
+      const candidateBottleneck = minStrength(currentBottleneck, edge.strength);
       const nextDepth = current.depth + 1;
-      const prevDepth = minDepth.get(edge.from);
 
       const via = viaEdgesMap.get(edge.from) ?? [];
-      via.push(edge);
-      viaEdgesMap.set(edge.from, via);
+      if (!via.some((v) => v.id === edge.id)) {
+        via.push(edge);
+        viaEdgesMap.set(edge.from, via);
+      }
 
+      const prevDepth = minDepth.get(edge.from);
       if (prevDepth === undefined || nextDepth < prevDepth) {
         minDepth.set(edge.from, nextDepth);
-        queue.push({ id: edge.from, depth: nextDepth });
+      }
+
+      const prevScore = bestScore.get(edge.from) ?? 0;
+      const prevBottleneck = bestBottleneck.get(edge.from);
+      const improvesScore = candidateScore > prevScore + 1e-9;
+      const tiesWithBetterStrength =
+        Math.abs(candidateScore - prevScore) <= 1e-9 &&
+        prevBottleneck !== undefined &&
+        STRENGTH_PRIORITY[candidateBottleneck] > STRENGTH_PRIORITY[prevBottleneck];
+
+      if (improvesScore || tiesWithBetterStrength) {
+        bestScore.set(edge.from, candidateScore);
+        bestBottleneck.set(edge.from, candidateBottleneck);
+        queue.push({ id: edge.from, score: candidateScore, depth: nextDepth });
       }
     }
   }
@@ -183,7 +227,7 @@ export function getPrerequisites(
   let knownRuntimeMinutes = 0;
   let unknownRuntimeCount = 0;
 
-  for (const [nodeId, depth] of minDepth.entries()) {
+  for (const [nodeId, score] of bestScore.entries()) {
     if (nodeId === targetId) continue;
     const node = titleMap.get(nodeId);
     if (!node) continue;
@@ -198,33 +242,45 @@ export function getPrerequisites(
 
     const viaEdges = viaEdgesMap.get(nodeId) ?? [];
     let strongestLinkType: LinkType = viaEdges[0]?.linkType ?? 'mcu_thread';
-    let strongestStrength: EdgeStrength = viaEdges[0]?.strength ?? 'recommended';
-
     for (const edge of viaEdges) {
       if (LINK_PRIORITY[edge.linkType] > LINK_PRIORITY[strongestLinkType]) {
         strongestLinkType = edge.linkType;
-      }
-      if (STRENGTH_PRIORITY[edge.strength] > STRENGTH_PRIORITY[strongestStrength]) {
-        strongestStrength = edge.strength;
       }
     }
 
     allAncestors.push({
       node,
-      depth,
+      depth: minDepth.get(nodeId) ?? 1,
       viaEdges,
       strongestLinkType,
-      strongestStrength,
+      effectiveStrength: bestBottleneck.get(nodeId) ?? 'recommended',
+      relevanceScore: Math.round(score * 100) / 100,
     });
   }
 
   allAncestors.sort((a, b) => a.node.releaseDate.localeCompare(b.node.releaseDate));
+
+  // Include all edges whose endpoints are both inside the retained subgraph
+  const subgraphEdgeIds = new Set<string>();
+  for (const e of edges) {
+    if (subgraphNodeIds.has(e.from) && subgraphNodeIds.has(e.to)) {
+      if (scope === 'full') {
+        subgraphEdgeIds.add(e.id);
+      } else {
+        const toScore = bestScore.get(e.to) ?? 0;
+        if (toScore * getEdgeRetentionFactor(e) >= minScore - 1e-9) {
+          subgraphEdgeIds.add(e.id);
+        }
+      }
+    }
+  }
 
   const direct = allAncestors.filter((entry) => entry.depth === 1);
   const indirect = allAncestors.filter((entry) => entry.depth >= 2);
 
   return {
     target,
+    scope,
     direct,
     indirect,
     allAncestors,
@@ -277,7 +333,6 @@ export function getBubbleAsOf(
     );
   });
 
-  // 1) Backward walk from native MCU titles released <= asOfYear (what MCU pulled IN)
   const incomingByTo = new Map<string, DependencyEdge[]>();
   const adj = new Map<string, DependencyEdge[]>();
   for (const e of activeEdges) {
@@ -313,7 +368,6 @@ export function getBubbleAsOf(
     }
   }
 
-  // 2) Weakly connected component across active edges (captures outbound spin-offs too)
   const connectedNodeIds = new Set<string>(syllabusNodeIds);
   const connectedEdgeIds = new Set<string>();
   const fullQueue: string[] = [...syllabusNodeIds];

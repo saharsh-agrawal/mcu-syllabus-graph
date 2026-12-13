@@ -2,12 +2,13 @@ import {
   ArrowRight,
   Check,
   Clock,
+  Compass,
   Film,
-  Filter,
   GitCommitHorizontal,
   Layers,
   Link2,
   ListChecks,
+  SlidersHorizontal,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -20,23 +21,24 @@ import type {
   EdgeStrength,
   PrerequisiteEntry,
   PrerequisiteReport,
+  SyllabusScope,
   TitleNode,
 } from '../types/mcu';
 import type { ExplorerMode } from './TopBar';
 
-export type StrengthFilterMode = 'all' | 'essential_recommended' | 'essential_only';
-
 interface SyllabusDrawerProps {
   mode: ExplorerMode;
-  selectedTarget: TitleNode | null;
-  report: PrerequisiteReport | null;
+  targetTitle: TitleNode;
+  report: PrerequisiteReport;
   directDependents: Array<{ node: TitleNode; edge: DependencyEdge }>;
+  inspectedTitle: TitleNode | null;
   selectedEdge: DependencyEdge | null;
   titleById: Record<string, TitleNode>;
   watchedIds: Set<string>;
-  strengthFilter: StrengthFilterMode;
-  onStrengthFilterChange: (mode: StrengthFilterMode) => void;
-  onSelectTarget: (id: string) => void;
+  scope: SyllabusScope;
+  onScopeChange: (scope: SyllabusScope) => void;
+  onInspectTitle: (id: string | null) => void;
+  onSetTarget: (id: string) => void;
   onClearEdge: () => void;
   onToggleWatched: (id: string) => void;
   bubbleSnapshot: BubbleSnapshot;
@@ -60,17 +62,25 @@ const LINK_LABEL: Record<DependencyEdge['linkType'], string> = {
   cameo_nod: 'Cameo / Nod',
 };
 
+const SCOPE_DESCRIPTION: Record<SyllabusScope, string> = {
+  core: 'Plot-essential backbone only (≥ 50% relevance score)',
+  balanced: 'Truncated by relevance decay — keeps bridges, trims distant 5+ hop setups',
+  full: 'Complete recursive chain — every indirect prequel all the way back',
+};
+
 export function SyllabusDrawer({
   mode,
-  selectedTarget,
+  targetTitle,
   report,
   directDependents,
+  inspectedTitle,
   selectedEdge,
   titleById,
   watchedIds,
-  strengthFilter,
-  onStrengthFilterChange,
-  onSelectTarget,
+  scope,
+  onScopeChange,
+  onInspectTitle,
+  onSetTarget,
   onClearEdge,
   onToggleWatched,
   bubbleSnapshot,
@@ -79,68 +89,37 @@ export function SyllabusDrawer({
   const [tab, setTab] = useState<DrawerTab>('depth');
   const [hideWatched, setHideWatched] = useState(false);
 
-  // Render empty / overview state when nothing is selected
-  if (!selectedTarget && !selectedEdge) {
-    return (
-      <aside className="flex h-full w-full flex-col overflow-y-auto border-l border-slate-800/90 bg-slate-950/95 p-4 lg:w-[420px]">
-        {mode === 'timeline' ? (
-          <BubbleOverviewPanels
-            bubbleSnapshot={bubbleSnapshot}
-            titles={titles}
-            onSelectTarget={onSelectTarget}
-          />
-        ) : (
-          <div className="space-y-3">
-            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-400">
-                <Sparkles className="h-4 w-4" />
-                Pick Any Movie or Series
-              </div>
-              <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                Choose a title from the search bar or quick presets above to render its focused prerequisite tree, watch hours, and cross-universe character bridges.
-              </p>
-            </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-3.5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                Hover or Click Any Connection Line
-              </h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                Hovering any curved/stepped connection previews the character &amp; bridge reason; clicking it opens the full connection breakdown right here.
-              </p>
-            </div>
-          </div>
-        )}
-      </aside>
-    );
-  }
-
   const edgeFrom = selectedEdge ? titleById[selectedEdge.from] : null;
   const edgeTo = selectedEdge ? titleById[selectedEdge.to] : null;
 
-  const targetMinutes = selectedTarget?.runtimeMinutes ?? 0;
-  const prereqMinutes = report?.knownRuntimeMinutes ?? 0;
+  const inspectedEntry = inspectedTitle
+    ? report.allAncestors.find((a) => a.node.id === inspectedTitle.id) ?? null
+    : null;
+
+  const targetMinutes = targetTitle.runtimeMinutes ?? 0;
+  const prereqMinutes = report.knownRuntimeMinutes;
   const multiplier =
     targetMinutes > 0 && prereqMinutes > 0
       ? (prereqMinutes / targetMinutes).toFixed(1)
       : null;
 
-  const filteredWatchList = (report?.allAncestors ?? []).filter(
+  const filteredWatchList = report.allAncestors.filter(
     (entry) => !hideWatched || !watchedIds.has(entry.node.id),
   );
 
-  const remainingMinutes = (report?.allAncestors ?? [])
+  const remainingMinutes = report.allAncestors
     .filter((entry) => !watchedIds.has(entry.node.id))
     .reduce((sum, entry) => sum + (entry.node.runtimeMinutes ?? 0), 0);
 
-  const watchedInSyllabus = (report?.allAncestors ?? []).filter((entry) =>
+  const watchedInSyllabus = report.allAncestors.filter((entry) =>
     watchedIds.has(entry.node.id),
   ).length;
 
   return (
-    <aside className="flex h-full w-full flex-col overflow-hidden border-l border-slate-800/90 bg-slate-950/95 lg:w-[420px]">
-      {/* Selected Edge Bridge Inspector */}
+    <aside className="flex h-full w-full flex-col overflow-hidden bg-slate-950/95 lg:w-[420px] lg:border-l lg:border-slate-800/90">
+      {/* 1. Selected Edge Bridge Inspector (Top Card when an edge line is clicked) */}
       {selectedEdge && edgeFrom && edgeTo && (
-        <div className="shrink-0 border-b border-amber-500/30 bg-gradient-to-b from-amber-500/10 to-slate-950 p-4">
+        <div className="shrink-0 border-b border-amber-500/30 bg-gradient-to-b from-amber-500/10 to-slate-950 p-3.5 sm:p-4">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
               <Link2 className="h-3.5 w-3.5" />
@@ -152,6 +131,7 @@ export function SyllabusDrawer({
             <button
               type="button"
               onClick={onClearEdge}
+              aria-label="Close bridge inspector"
               className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
             >
               <X className="h-3.5 w-3.5" />
@@ -161,7 +141,7 @@ export function SyllabusDrawer({
           <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-white">
             <button
               type="button"
-              onClick={() => onSelectTarget(edgeFrom.id)}
+              onClick={() => onInspectTitle(edgeFrom.id)}
               className="rounded bg-slate-800 px-2 py-0.5 hover:bg-slate-700"
             >
               {edgeFrom.shortTitle ?? edgeFrom.title} ({edgeFrom.releaseYear})
@@ -169,7 +149,7 @@ export function SyllabusDrawer({
             <ArrowRight className="h-3.5 w-3.5 text-amber-400" />
             <button
               type="button"
-              onClick={() => onSelectTarget(edgeTo.id)}
+              onClick={() => onInspectTitle(edgeTo.id)}
               className="rounded bg-slate-800 px-2 py-0.5 hover:bg-slate-700"
             >
               {edgeTo.shortTitle ?? edgeTo.title} ({edgeTo.releaseYear})
@@ -193,61 +173,120 @@ export function SyllabusDrawer({
         </div>
       )}
 
-      {/* Bubble Snapshot below Edge Inspector when in Full Bridge Map Mode */}
-      {!selectedTarget && mode === 'timeline' && (
-        <div className="flex-1 overflow-y-auto p-4">
-          <BubbleOverviewPanels
-            bubbleSnapshot={bubbleSnapshot}
-            titles={titles}
-            onSelectTarget={onSelectTarget}
-          />
+      {/* 2. Inspected Node Card (when user taps a card without replacing Target) */}
+      {inspectedTitle && (inspectedTitle.id !== targetTitle.id || mode === 'bubble') && (
+        <div className="shrink-0 border-b border-sky-500/30 bg-gradient-to-b from-sky-500/10 to-slate-950 p-3.5 sm:p-4">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span
+                  className={`rounded border px-1.5 py-0.5 text-[9px] font-semibold uppercase ${
+                    LANE_BY_ID[inspectedTitle.lane].badgeClass
+                  }`}
+                >
+                  {inspectedTitle.universeLabel}
+                </span>
+                <span className="font-mono text-[10px] text-slate-400">
+                  {inspectedTitle.releaseYear} · {formatRuntime(inspectedTitle.runtimeMinutes)}
+                </span>
+              </div>
+              <h3 className="mt-1 text-sm font-bold text-white">{inspectedTitle.title}</h3>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onInspectTitle(null)}
+              aria-label="Close inspected title"
+              className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <p className="mt-1 text-xs leading-relaxed text-slate-300">
+            {inspectedEntry?.viaEdges[0]?.bridgeDetails.summary ?? inspectedTitle.tagline}
+          </p>
+
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+            {inspectedEntry ? (
+              <span className="text-[11px] text-sky-300">
+                Relevance: <span className="font-mono font-bold">{Math.round(inspectedEntry.relevanceScore * 100)}%</span>{' '}
+                · {inspectedEntry.depth === 1 ? 'Direct' : `${inspectedEntry.depth} hops`}
+              </span>
+            ) : mode === 'bubble' ? (
+              <span className="text-[11px] text-slate-400">
+                {bubbleSnapshot.syllabusNodeIds.has(inspectedTitle.id)
+                  ? 'Inside MCU Syllabus Bubble'
+                  : bubbleSnapshot.outboundOnlyNodeIds.has(inspectedTitle.id)
+                    ? 'Outbound Spin-off Only'
+                    : 'Outside MCU Bubble'}
+              </span>
+            ) : (
+              <span />
+            )}
+
+            <button
+              type="button"
+              onClick={() => onSetTarget(inspectedTitle.id)}
+              className="flex items-center gap-1 rounded-lg bg-rose-500 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-rose-400"
+            >
+              <Compass className="h-3 w-3" />
+              Explore Its Syllabus
+            </button>
+          </div>
         </div>
       )}
 
-      {/* Selected Target Syllabus Header */}
-      {selectedTarget && report && (
+      {/* 3. Main Mode Content: Bubble Overview OR Syllabus Explorer */}
+      {mode === 'bubble' ? (
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-4">
+          <BubbleOverviewPanels
+            bubbleSnapshot={bubbleSnapshot}
+            titles={titles}
+            onInspectTitle={onInspectTitle}
+            onSetTarget={onSetTarget}
+          />
+        </div>
+      ) : (
         <>
-          <div className="shrink-0 border-b border-slate-800 p-4">
+          <div className="shrink-0 border-b border-slate-800 p-3.5 sm:p-4">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span
                     className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
-                      LANE_BY_ID[selectedTarget.lane].badgeClass
+                      LANE_BY_ID[targetTitle.lane].badgeClass
                     }`}
                   >
-                    {selectedTarget.universeLabel}
+                    {targetTitle.universeLabel}
                   </span>
                   <span className="font-mono text-[11px] text-slate-400">
-                    {selectedTarget.releaseDate} ·{' '}
-                    {formatRuntime(selectedTarget.runtimeMinutes)}
+                    {targetTitle.releaseDate} · {formatRuntime(targetTitle.runtimeMinutes)}
                   </span>
                 </div>
-                <h2 className="mt-1.5 text-base font-bold text-white">
-                  {selectedTarget.title}
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-400">{selectedTarget.tagline}</p>
+                <h2 className="mt-1.5 text-base font-bold text-white">{targetTitle.title}</h2>
+                <p className="mt-0.5 text-xs text-slate-400">{targetTitle.tagline}</p>
               </div>
 
               <button
                 type="button"
-                onClick={() => onToggleWatched(selectedTarget.id)}
+                onClick={() => onToggleWatched(targetTitle.id)}
                 className={`shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
-                  watchedIds.has(selectedTarget.id)
+                  watchedIds.has(targetTitle.id)
                     ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-200'
                     : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
                 }`}
               >
-                {watchedIds.has(selectedTarget.id) ? '✓ Watched' : 'Mark Watched'}
+                {watchedIds.has(targetTitle.id) ? '✓ Watched' : 'Mark Watched'}
               </button>
             </div>
 
-            {/* Syllabus Runtime Multiplier Card */}
+            {/* Syllabus Stats Card */}
             <div className="mt-3 rounded-xl border border-rose-500/25 bg-gradient-to-r from-rose-500/10 via-slate-900 to-amber-500/10 p-3">
               <div className="flex items-baseline justify-between gap-2">
                 <div>
                   <div className="text-[10px] font-bold uppercase tracking-wider text-rose-300">
-                    Recursive Syllabus Size
+                    Watch Syllabus ({scope === 'core' ? 'Core' : scope === 'balanced' ? 'Recommended' : 'Full'})
                   </div>
                   <div className="mt-0.5 flex items-baseline gap-2">
                     <span className="text-xl font-extrabold text-white">
@@ -272,7 +311,6 @@ export function SyllabusDrawer({
                 )}
               </div>
 
-              {/* Lane chips breakdown */}
               {report.totalTitles > 0 && (
                 <div className="mt-2.5 flex flex-wrap gap-1">
                   {LANES.map((lane) => {
@@ -291,34 +329,37 @@ export function SyllabusDrawer({
               )}
             </div>
 
-            {/* Strength Filter */}
-            <div className="mt-3 flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1 text-[11px] text-slate-400">
-                <Filter className="h-3 w-3" />
-                Edge filter:
-              </span>
-              <div className="inline-flex rounded-lg border border-slate-800 bg-slate-900 p-0.5 text-[10px]">
-                {(
-                  [
-                    { id: 'all', label: 'All Links' },
-                    { id: 'essential_recommended', label: 'No Cameos' },
-                    { id: 'essential_only', label: 'Essential Only' },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => onStrengthFilterChange(opt.id)}
-                    className={`rounded-md px-2 py-1 font-medium transition ${
-                      strengthFilter === opt.id
-                        ? 'bg-slate-700 text-white'
-                        : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+            {/* Relevance Decay Scope Switcher */}
+            <div className="mt-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1 text-[11px] font-medium text-slate-300">
+                  <SlidersHorizontal className="h-3 w-3 text-amber-400" />
+                  Syllabus depth:
+                </span>
+                <div className="inline-flex rounded-lg border border-slate-800 bg-slate-900 p-0.5 text-[10px]">
+                  {(
+                    [
+                      { id: 'core', label: 'Core' },
+                      { id: 'balanced', label: 'Recommended' },
+                      { id: 'full', label: 'Full Recursive' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => onScopeChange(opt.id)}
+                      className={`rounded-md px-2 py-1 font-medium transition ${
+                        scope === opt.id
+                          ? 'bg-rose-500 text-white shadow-sm'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
+              <p className="mt-1 text-[10px] text-slate-500">{SCOPE_DESCRIPTION[scope]}</p>
             </div>
 
             {/* Tabs */}
@@ -363,28 +404,28 @@ export function SyllabusDrawer({
           </div>
 
           {/* Tab Body */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-4">
             {tab === 'depth' && (
               <>
                 {report.totalTitles === 0 ? (
-                  <EmptyNote text="No prior prerequisites under the current filter—this is a clean starting point!" />
+                  <EmptyNote text="No prerequisites under this depth filter—a clean starting point!" />
                 ) : (
                   <>
                     <PrerequisiteSection
                       title={`Direct Prerequisites (${report.direct.length})`}
-                      subtitle="Directly referenced or bridged by this title"
+                      subtitle="Directly bridged or continued by this title"
                       entries={report.direct}
                       watchedIds={watchedIds}
-                      onSelectTarget={onSelectTarget}
+                      onInspectTitle={onInspectTitle}
                       onToggleWatched={onToggleWatched}
                     />
                     {report.indirect.length > 0 && (
                       <PrerequisiteSection
                         title={`Indirect Recursive Syllabus (${report.indirect.length})`}
-                        subtitle="Pulled in recursively through direct prerequisites"
+                        subtitle="Pulled in via direct prerequisites (ordered by release)"
                         entries={report.indirect}
                         watchedIds={watchedIds}
-                        onSelectTarget={onSelectTarget}
+                        onInspectTitle={onInspectTitle}
                         onToggleWatched={onToggleWatched}
                       />
                     )}
@@ -452,7 +493,7 @@ export function SyllabusDrawer({
                             </button>
                             <button
                               type="button"
-                              onClick={() => onSelectTarget(entry.node.id)}
+                              onClick={() => onInspectTitle(entry.node.id)}
                               className="min-w-0 text-left"
                             >
                               <div className="truncate text-xs font-semibold text-slate-100 hover:underline">
@@ -464,8 +505,8 @@ export function SyllabusDrawer({
                               </div>
                             </button>
                           </div>
-                          <span className="shrink-0 font-mono text-[10px] text-slate-500">
-                            {entry.depth === 1 ? 'direct' : `${entry.depth} hops`}
+                          <span className="shrink-0 font-mono text-[10px] text-slate-400">
+                            {Math.round(entry.relevanceScore * 100)}%
                           </span>
                         </div>
                       );
@@ -486,7 +527,7 @@ export function SyllabusDrawer({
                       <button
                         key={edge.id}
                         type="button"
-                        onClick={() => onSelectTarget(node.id)}
+                        onClick={() => onSetTarget(node.id)}
                         className="w-full rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-left transition hover:border-slate-600"
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -520,14 +561,14 @@ function PrerequisiteSection({
   subtitle,
   entries,
   watchedIds,
-  onSelectTarget,
+  onInspectTitle,
   onToggleWatched,
 }: {
   title: string;
   subtitle: string;
   entries: PrerequisiteEntry[];
   watchedIds: Set<string>;
-  onSelectTarget: (id: string) => void;
+  onInspectTitle: (id: string) => void;
   onToggleWatched: (id: string) => void;
 }) {
   return (
@@ -550,7 +591,7 @@ function PrerequisiteSection({
               <div className="flex items-start justify-between gap-2">
                 <button
                   type="button"
-                  onClick={() => onSelectTarget(entry.node.id)}
+                  onClick={() => onInspectTitle(entry.node.id)}
                   className="min-w-0 text-left"
                 >
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -569,12 +610,13 @@ function PrerequisiteSection({
                     </span>
                     <span
                       className={`rounded border px-1.5 py-0.5 text-[9px] font-medium ${
-                        STRENGTH_BADGE[entry.strongestStrength]
+                        STRENGTH_BADGE[entry.effectiveStrength]
                       }`}
                     >
-                      {entry.strongestStrength}
+                      {entry.effectiveStrength}
                     </span>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="font-mono text-[10px] text-slate-400">
+                      {Math.round(entry.relevanceScore * 100)}% ·{' '}
                       {formatRuntime(entry.node.runtimeMinutes)}
                     </span>
                   </div>
@@ -610,11 +652,13 @@ function PrerequisiteSection({
 function BubbleOverviewPanels({
   bubbleSnapshot,
   titles,
-  onSelectTarget,
+  onInspectTitle,
+  onSetTarget,
 }: {
   bubbleSnapshot: BubbleSnapshot;
   titles: TitleNode[];
-  onSelectTarget: (id: string) => void;
+  onInspectTitle: (id: string) => void;
+  onSetTarget: (id: string) => void;
 }) {
   const outsideTitles = titles.filter((t) => !bubbleSnapshot.connectedNodeIds.has(t.id));
   const outboundTitles = titles.filter((t) => bubbleSnapshot.outboundOnlyNodeIds.has(t.id));
@@ -639,6 +683,9 @@ function BubbleOverviewPanels({
           </span>{' '}
           of runtime.
         </p>
+        <p className="mt-2 text-[11px] text-slate-400">
+          Tap any card or colored bridge line on the map to inspect how it entered the bubble.
+        </p>
       </div>
 
       <div className="rounded-xl border border-teal-500/30 bg-teal-500/[0.06] p-3.5">
@@ -646,15 +693,16 @@ function BubbleOverviewPanels({
           Outbound-Only Spin-Offs ({outboundTitles.length})
         </h3>
         <p className="mt-1 text-[11px] text-slate-400">
-          Titles that borrowed FROM the MCU without the MCU pulling them back into its prerequisite
-          syllabus as of {bubbleSnapshot.asOfYear}:
+          Borrowed FROM the MCU without an MCU project pulling them back as of{' '}
+          {bubbleSnapshot.asOfYear}:
         </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {outboundTitles.map((t) => (
             <button
               key={t.id}
               type="button"
-              onClick={() => onSelectTarget(t.id)}
+              onClick={() => onInspectTitle(t.id)}
+              onDoubleClick={() => onSetTarget(t.id)}
               className="rounded-md border border-teal-500/40 bg-slate-900 px-2 py-0.5 text-[11px] text-teal-200 hover:bg-teal-500/20"
             >
               {t.shortTitle ?? t.title} ({t.releaseYear})
@@ -676,7 +724,7 @@ function BubbleOverviewPanels({
             <button
               key={t.id}
               type="button"
-              onClick={() => onSelectTarget(t.id)}
+              onClick={() => onInspectTitle(t.id)}
               className="rounded-md border border-slate-700/80 bg-slate-900/80 px-2 py-0.5 text-[11px] text-slate-400 hover:text-slate-200"
             >
               {t.shortTitle ?? t.title} ({t.releaseYear})

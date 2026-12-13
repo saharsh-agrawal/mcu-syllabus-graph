@@ -11,7 +11,7 @@ import {
   type Node,
   type NodeTypes,
 } from '@xyflow/react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronRight, ListChecks, Map as MapIcon, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BridgeEdge, type BridgeFlowEdge } from './components/BridgeEdge';
 import {
@@ -21,13 +21,14 @@ import {
   type YearBandNode,
 } from './components/CanvasBackdropNodes';
 import { CanvasLegend } from './components/CanvasLegend';
-import { SyllabusDrawer, type StrengthFilterMode } from './components/SyllabusDrawer';
+import { SyllabusDrawer } from './components/SyllabusDrawer';
 import { TitleCardNode, type NodeVisualStatus, type TitleFlowNode } from './components/TitleCardNode';
 import { TopBar, type ExplorerMode } from './components/TopBar';
+import { TutorialModal } from './components/TutorialModal';
 import { EDGES } from './data/edges';
 import { LANE_BY_ID } from './data/lanes';
 import { TITLES, TITLE_BY_ID } from './data/titles';
-import { getBubbleAsOf, getDirectDependents, getPrerequisites } from './lib/graph';
+import { formatRuntime, getBubbleAsOf, getDirectDependents, getPrerequisites } from './lib/graph';
 import {
   computeFocusedLayout,
   computeTimelineLayout,
@@ -36,9 +37,10 @@ import {
   NODE_WIDTH,
   TOP_HEADER_HEIGHT,
 } from './lib/layout';
-import type { EdgeStrength } from './types/mcu';
+import type { SyllabusScope } from './types/mcu';
 
 type CanvasNode = TitleFlowNode | LaneBackdropNode | YearBandNode;
+type MobileTab = 'map' | 'drawer';
 
 const nodeTypes: NodeTypes = {
   titleCard: TitleCardNode,
@@ -51,6 +53,7 @@ const edgeTypes: EdgeTypes = {
 };
 
 const WATCHED_STORAGE_KEY = 'mcu-syllabus-watched-v1';
+const TUTORIAL_STORAGE_KEY = 'mcu-syllabus-tutorial-seen-v1';
 
 const YEAR_MILESTONES: Record<number, string> = {
   1998: 'Earliest Pull',
@@ -72,25 +75,28 @@ function loadWatchedIds(): Set<string> {
   }
 }
 
-function getAllowedStrengths(filter: StrengthFilterMode): Set<EdgeStrength> | undefined {
-  if (filter === 'all') return undefined;
-  if (filter === 'essential_recommended') return new Set(['essential', 'recommended']);
-  return new Set(['essential']);
+function shouldShowInitialTutorial(): boolean {
+  try {
+    return localStorage.getItem(TUTORIAL_STORAGE_KEY) !== 'true';
+  } catch {
+    return false;
+  }
 }
 
 function SyllabusCanvasApp() {
   const { fitView } = useReactFlow();
 
-  const [mode, setMode] = useState<ExplorerMode>('focused');
-  const [selectedTargetId, setSelectedTargetId] = useState<string | null>(
-    'deadpool-wolverine-2024',
-  );
+  const [mode, setMode] = useState<ExplorerMode>('syllabus');
+  const [selectedTargetId, setSelectedTargetId] = useState<string>('deadpool-wolverine-2024');
+  const [inspectedTitleId, setInspectedTitleId] = useState<string | null>(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [hoveredEdgeId, setHoveredEdgeId] = useState<string | null>(null);
+  const [scope, setScope] = useState<SyllabusScope>('balanced');
   const [bubbleYear, setBubbleYear] = useState<number>(2026);
   const [showInternalMcuOnMap, setShowInternalMcuOnMap] = useState<boolean>(false);
-  const [strengthFilter, setStrengthFilter] = useState<StrengthFilterMode>('all');
   const [watchedIds, setWatchedIds] = useState<Set<string>>(() => loadWatchedIds());
+  const [tutorialOpen, setTutorialOpen] = useState<boolean>(() => shouldShowInitialTutorial());
+  const [mobileTab, setMobileTab] = useState<MobileTab>('map');
 
   useEffect(() => {
     try {
@@ -100,38 +106,42 @@ function SyllabusCanvasApp() {
     }
   }, [watchedIds]);
 
-  const allowedStrengths = useMemo(
-    () => getAllowedStrengths(strengthFilter),
-    [strengthFilter],
-  );
+  const handleCloseTutorial = useCallback(() => {
+    setTutorialOpen(false);
+    try {
+      localStorage.setItem(TUTORIAL_STORAGE_KEY, 'true');
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const targetTitle = TITLE_BY_ID[selectedTargetId] ?? TITLES[0];
 
   const report = useMemo(() => {
-    if (!selectedTargetId) return null;
-    return getPrerequisites(selectedTargetId, TITLES, EDGES, { allowedStrengths });
-  }, [selectedTargetId, allowedStrengths]);
+    return getPrerequisites(targetTitle.id, TITLES, EDGES, { scope })!;
+  }, [targetTitle.id, scope]);
 
   const directDependents = useMemo(() => {
-    if (!selectedTargetId) return [];
-    return getDirectDependents(selectedTargetId, TITLES, EDGES);
-  }, [selectedTargetId]);
+    return getDirectDependents(targetTitle.id, TITLES, EDGES);
+  }, [targetTitle.id]);
 
   const bubbleSnapshot = useMemo(
     () => getBubbleAsOf(bubbleYear, TITLES, EDGES),
     [bubbleYear],
   );
 
-  // In 'focused' mode with a selected target, compute compact layout for ONLY its subgraph!
-  const isCompactFocused = mode === 'focused' && report !== null;
-
+  // Clean separation:
+  // - 'syllabus' renders ONLY the focused prerequisite tree for targetTitle + scope
+  // - 'bubble' renders the full 1998-2026 5-lane timeline controlled purely by bubbleYear
   const visibleTitles = useMemo(() => {
-    if (isCompactFocused && report) {
+    if (mode === 'syllabus') {
       return TITLES.filter((t) => report.subgraphNodeIds.has(t.id));
     }
     return TITLES;
-  }, [isCompactFocused, report]);
+  }, [mode, report]);
 
   const layout = useMemo(() => {
-    if (isCompactFocused && report) {
+    if (mode === 'syllabus') {
       return computeFocusedLayout(
         TITLES,
         EDGES,
@@ -140,20 +150,25 @@ function SyllabusCanvasApp() {
       );
     }
     return computeTimelineLayout(TITLES, EDGES);
-  }, [isCompactFocused, report]);
+  }, [mode, report]);
 
   const selectedEdge = useMemo(() => {
     if (!selectedEdgeId) return null;
     const found = EDGES.find((e) => e.id === selectedEdgeId) ?? null;
     if (!found) return null;
-    if (allowedStrengths && !allowedStrengths.has(found.strength)) return null;
+    if (mode === 'syllabus' && !report.subgraphEdgeIds.has(found.id)) return null;
     return found;
-  }, [selectedEdgeId, allowedStrengths]);
+  }, [selectedEdgeId, mode, report]);
 
   const hoveredEdge = useMemo(() => {
     if (!hoveredEdgeId) return null;
     return EDGES.find((e) => e.id === hoveredEdgeId) ?? null;
   }, [hoveredEdgeId]);
+
+  const inspectedTitle = useMemo(() => {
+    if (!inspectedTitleId) return null;
+    return TITLE_BY_ID[inspectedTitleId] ?? null;
+  }, [inspectedTitleId]);
 
   const handleToggleWatched = useCallback((id: string) => {
     setWatchedIds((prev) => {
@@ -164,25 +179,29 @@ function SyllabusCanvasApp() {
     });
   }, []);
 
-  const handleSelectTarget = useCallback((id: string | null) => {
+  const handleSetTarget = useCallback((id: string) => {
     setSelectedTargetId(id);
+    setInspectedTitleId(null);
     setSelectedEdgeId(null);
+    setMode('syllabus');
+  }, []);
+
+  const handleInspectTitle = useCallback((id: string | null) => {
+    setInspectedTitleId(id);
+    if (id !== null) {
+      setSelectedEdgeId(null);
+    }
   }, []);
 
   const handleModeChange = useCallback((nextMode: ExplorerMode) => {
     setMode(nextMode);
     setSelectedEdgeId(null);
-    if (nextMode === 'timeline') {
-      setSelectedTargetId(null);
-    } else if (!selectedTargetId) {
-      setSelectedTargetId('deadpool-wolverine-2024');
-    }
-  }, [selectedTargetId]);
+    setInspectedTitleId(null);
+  }, []);
 
   const depthByNodeId = useMemo(() => {
     const map = new Map<string, number>();
     const directHintMap = new Map<string, string>();
-    if (!report) return { depthMap: map, directHintMap };
     for (const entry of report.allAncestors) {
       map.set(entry.node.id, entry.depth);
       if (entry.depth === 1 && entry.viaEdges[0]) {
@@ -241,7 +260,7 @@ function SyllabusCanvasApp() {
     const titleNodes: TitleFlowNode[] = visibleTitles.map((t) => {
       let status: NodeVisualStatus = 'normal';
 
-      if (mode === 'timeline' && !selectedTargetId) {
+      if (mode === 'bubble') {
         if (t.releaseYear > bubbleYear) {
           status = 'bubble-outside';
         } else if (bubbleSnapshot.syllabusNodeIds.has(t.id)) {
@@ -251,21 +270,12 @@ function SyllabusCanvasApp() {
         } else {
           status = 'bubble-outside';
         }
-      } else if (report) {
-        if (t.id === report.target.id) {
-          status = 'target';
-        } else {
-          const d = depthByNodeId.depthMap.get(t.id);
-          if (d === 1) status = 'direct';
-          else if (d !== undefined && d >= 2) status = 'indirect';
-          else status = 'dimmed';
-        }
-      } else if (selectedEdge) {
-        if (t.id === selectedEdge.from || t.id === selectedEdge.to) {
-          status = 'direct';
-        } else {
-          status = 'dimmed';
-        }
+      } else if (t.id === report.target.id) {
+        status = 'target';
+      } else {
+        const d = depthByNodeId.depthMap.get(t.id);
+        if (d === 1) status = 'direct';
+        else if (d !== undefined && d >= 2) status = 'indirect';
       }
 
       return {
@@ -277,11 +287,11 @@ function SyllabusCanvasApp() {
         data: {
           titleData: t,
           status,
-          depth: depthByNodeId.depthMap.get(t.id),
-          directHint: depthByNodeId.directHintMap.get(t.id),
+          depth: mode === 'syllabus' ? depthByNodeId.depthMap.get(t.id) : undefined,
+          directHint: mode === 'syllabus' ? depthByNodeId.directHintMap.get(t.id) : undefined,
           isWatched: watchedIds.has(t.id),
-          isSelected: t.id === selectedTargetId,
-          onSelect: handleSelectTarget,
+          isInspected: t.id === inspectedTitleId,
+          onSelect: handleInspectTitle,
           onToggleWatched: handleToggleWatched,
         },
         draggable: false,
@@ -294,25 +304,22 @@ function SyllabusCanvasApp() {
     layout,
     visibleTitles,
     mode,
-    selectedTargetId,
     bubbleYear,
     bubbleSnapshot,
     report,
     depthByNodeId,
-    selectedEdge,
     watchedIds,
-    handleSelectTarget,
+    inspectedTitleId,
+    handleInspectTitle,
     handleToggleWatched,
   ]);
 
   const edges: BridgeFlowEdge[] = useMemo(() => {
     const visibleEdges = EDGES.filter((e) => {
-      if (allowedStrengths && !allowedStrengths.has(e.strength)) return false;
-      if (isCompactFocused && report) {
+      if (mode === 'syllabus') {
         return report.subgraphEdgeIds.has(e.id);
       }
-      // On the Full Bridge Map (without a selected title), hide internal MCU-to-MCU spaghetti unless toggled on
-      if (mode === 'timeline' && !selectedTargetId && !showInternalMcuOnMap) {
+      if (!showInternalMcuOnMap) {
         const fromNode = TITLE_BY_ID[e.from];
         const toNode = TITLE_BY_ID[e.to];
         if (fromNode?.lane === 'mcu' && toNode?.lane === 'mcu') {
@@ -350,7 +357,6 @@ function SyllabusCanvasApp() {
         crossCorridorCount.set(corridorKey, idx + 1);
         stepOffset = 22 + (idx % 4) * 10;
       } else if (hasIntermediateCardInColumn(e.from, e.to, layout.positions)) {
-        // Route skip-row edges cleanly along the side gutter instead of crossing cards!
         const routeLeft =
           fromNode?.lane === 'pre-mcu-legacy' ||
           fromNode?.lane === 'fox-xmen' ||
@@ -368,17 +374,12 @@ function SyllabusCanvasApp() {
       let isHighlighted = false;
       let isDimmed = false;
 
-      if (mode === 'timeline' && !selectedTargetId) {
+      if (mode === 'bubble') {
         const active = bubbleSnapshot.connectedEdgeIds.has(e.id);
         isHighlighted = active && isCrossLane;
         isDimmed = !active;
-      } else if (report) {
-        const inSubgraph = report.subgraphEdgeIds.has(e.id);
-        isHighlighted = inSubgraph;
-        isDimmed = !inSubgraph;
-      } else if (selectedEdge) {
-        isHighlighted = e.id === selectedEdge.id;
-        isDimmed = e.id !== selectedEdge.id;
+      } else {
+        isHighlighted = true;
       }
 
       const isSelected = e.id === selectedEdgeId;
@@ -405,38 +406,35 @@ function SyllabusCanvasApp() {
       };
     });
   }, [
-    allowedStrengths,
-    isCompactFocused,
-    report,
     mode,
-    selectedTargetId,
+    report,
     showInternalMcuOnMap,
     layout.positions,
     bubbleSnapshot,
-    selectedEdge,
     selectedEdgeId,
     hoveredEdgeId,
   ]);
 
   const handleFitView = useCallback(() => {
     const titleOnlyNodes = visibleTitles.map((t) => ({ id: t.id })) as Node[];
-    fitView({ nodes: titleOnlyNodes, padding: 0.12, duration: 450 });
+    fitView({ nodes: titleOnlyNodes, padding: 0.12, duration: 400 });
   }, [visibleTitles, fitView]);
 
-  // Refit cleanly whenever target or mode layout changes
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const titleOnlyNodes = visibleTitles.map((t) => ({ id: t.id })) as Node[];
       if (titleOnlyNodes.length > 0) {
-        fitView({ nodes: titleOnlyNodes, padding: 0.12, duration: 400 });
+        fitView({ nodes: titleOnlyNodes, padding: 0.12, duration: 350 });
       }
     }, 60);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedTargetId, mode, isCompactFocused, strengthFilter]);
+  }, [selectedTargetId, mode, scope, mobileTab]);
 
   const hoveredFrom = hoveredEdge ? TITLE_BY_ID[hoveredEdge.from] : null;
   const hoveredTo = hoveredEdge ? TITLE_BY_ID[hoveredEdge.to] : null;
+  const edgeFrom = selectedEdge ? TITLE_BY_ID[selectedEdge.from] : null;
+  const edgeTo = selectedEdge ? TITLE_BY_ID[selectedEdge.to] : null;
 
   return (
     <div className="flex h-screen w-screen flex-col bg-slate-950 text-slate-100">
@@ -445,18 +443,59 @@ function SyllabusCanvasApp() {
         mode={mode}
         onModeChange={handleModeChange}
         selectedTargetId={selectedTargetId}
-        onSelectTarget={handleSelectTarget}
+        onSelectTarget={handleSetTarget}
         bubbleYear={bubbleYear}
         onBubbleYearChange={setBubbleYear}
         bubbleSnapshot={bubbleSnapshot}
         showInternalMcuOnMap={showInternalMcuOnMap}
         onToggleInternalMcuOnMap={setShowInternalMcuOnMap}
         onFitView={handleFitView}
+        onOpenTutorial={() => setTutorialOpen(true)}
         watchedCount={watchedIds.size}
       />
 
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <main className="relative min-h-[420px] flex-1 bg-slate-950">
+      {/* Mobile View Switcher (< lg screens) */}
+      <div className="flex shrink-0 border-b border-slate-800 bg-slate-950 px-3 py-1.5 lg:hidden">
+        <div className="grid w-full grid-cols-2 gap-1 rounded-lg border border-slate-800 bg-slate-900 p-0.5 text-xs font-semibold">
+          <button
+            type="button"
+            onClick={() => setMobileTab('map')}
+            className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 transition ${
+              mobileTab === 'map'
+                ? 'bg-slate-800 text-white shadow'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <MapIcon className="h-3.5 w-3.5" />
+            Interactive Graph
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileTab('drawer')}
+            className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 transition ${
+              mobileTab === 'drawer'
+                ? 'bg-rose-500 text-white shadow'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <ListChecks className="h-3.5 w-3.5" />
+            {mode === 'bubble'
+              ? `Bubble (${bubbleSnapshot.externalPulledCount})`
+              : `Syllabus (${report.totalTitles})`}
+          </button>
+        </div>
+      </div>
+
+      {/* Main Responsive Workspace */}
+      <div className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
+        {/* Interactive Canvas (Always keeps real dimensions so React Flow never gets 0x0 on mobile tab switches) */}
+        <main
+          className={`min-h-0 flex-1 bg-slate-950 ${
+            mobileTab === 'map'
+              ? 'relative flex'
+              : 'invisible pointer-events-none absolute inset-0 flex lg:visible lg:pointer-events-auto lg:relative'
+          }`}
+        >
           <ReactFlow
             nodes={nodes}
             edges={edges}
@@ -466,10 +505,16 @@ function SyllabusCanvasApp() {
             maxZoom={1.75}
             nodesDraggable={false}
             nodesConnectable={false}
-            onEdgeClick={(_, edge) => setSelectedEdgeId(edge.id)}
+            onEdgeClick={(_, edge) => {
+              setSelectedEdgeId(edge.id);
+              setInspectedTitleId(null);
+            }}
             onEdgeMouseEnter={(_, edge) => setHoveredEdgeId(edge.id)}
             onEdgeMouseLeave={() => setHoveredEdgeId(null)}
-            onPaneClick={() => setSelectedEdgeId(null)}
+            onPaneClick={() => {
+              setSelectedEdgeId(null);
+              setInspectedTitleId(null);
+            }}
             proOptions={{ hideAttribution: true }}
           >
             <Background
@@ -479,28 +524,30 @@ function SyllabusCanvasApp() {
               color="#1e293b"
             />
             <Controls position="bottom-right" showInteractive={false} />
-            <MiniMap
-              position="top-right"
-              pannable
-              zoomable
-              nodeStrokeWidth={0}
-              nodeColor={(n) => {
-                if (n.type !== 'titleCard') return 'rgba(0,0,0,0)';
-                const data = n.data as TitleFlowNode['data'];
-                if (data.status === 'dimmed' || data.status === 'bubble-outside') {
-                  return '#334155';
-                }
-                return LANE_BY_ID[data.titleData.lane].accentColor;
-              }}
-              maskColor="rgba(2, 6, 23, 0.45)"
-            />
-            <Panel position="bottom-left">
+            <div className="hidden sm:block">
+              <MiniMap
+                position="top-right"
+                pannable
+                zoomable
+                nodeStrokeWidth={0}
+                nodeColor={(n) => {
+                  if (n.type !== 'titleCard') return 'rgba(0,0,0,0)';
+                  const data = n.data as TitleFlowNode['data'];
+                  if (data.status === 'dimmed' || data.status === 'bubble-outside') {
+                    return '#334155';
+                  }
+                  return LANE_BY_ID[data.titleData.lane].accentColor;
+                }}
+                maskColor="rgba(2, 6, 23, 0.45)"
+              />
+            </div>
+            <Panel position="bottom-left" className="hidden sm:block">
               <CanvasLegend />
             </Panel>
 
-            {/* Stable bottom-center edge hover tooltip — never jumps under cursor */}
+            {/* Desktop steady edge hover tooltip */}
             {hoveredEdge && hoveredFrom && hoveredTo && (
-              <Panel position="bottom-center">
+              <Panel position="bottom-center" className="hidden lg:block">
                 <div className="pointer-events-none max-w-md rounded-xl border border-amber-400/40 bg-slate-950/95 px-3.5 py-2 text-xs shadow-2xl backdrop-blur-md">
                   <div className="flex items-center gap-1.5 font-semibold text-white">
                     <span>
@@ -519,25 +566,86 @@ function SyllabusCanvasApp() {
               </Panel>
             )}
           </ReactFlow>
+
+          {/* Mobile quick preview card when user taps a node or line on Graph view */}
+          {(inspectedTitle || (selectedEdge && edgeFrom && edgeTo)) && (
+            <div className="absolute bottom-3 left-3 right-14 z-20 rounded-xl border border-slate-700 bg-slate-950/95 p-3 shadow-2xl backdrop-blur-md lg:hidden">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="truncate text-xs font-bold text-white">
+                    {selectedEdge && edgeFrom && edgeTo
+                      ? `${edgeFrom.shortTitle ?? edgeFrom.title} → ${edgeTo.shortTitle ?? edgeTo.title}`
+                      : `${inspectedTitle!.title} (${inspectedTitle!.releaseYear})`}
+                  </div>
+                  <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-300">
+                    {selectedEdge
+                      ? selectedEdge.bridgeDetails.summary
+                      : `${formatRuntime(inspectedTitle!.runtimeMinutes)} · ${inspectedTitle!.tagline}`}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Dismiss preview"
+                  onClick={() => {
+                    setSelectedEdgeId(null);
+                    setInspectedTitleId(null);
+                  }}
+                  className="shrink-0 rounded p-1 text-slate-400 hover:text-white"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <div className="mt-2 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setMobileTab('drawer')}
+                  className="flex items-center gap-1 rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-100"
+                >
+                  Open Details
+                  <ChevronRight className="h-3 w-3" />
+                </button>
+                {inspectedTitle && inspectedTitle.id !== targetTitle.id && (
+                  <button
+                    type="button"
+                    onClick={() => handleSetTarget(inspectedTitle.id)}
+                    className="rounded-lg bg-rose-500 px-2.5 py-1 text-[11px] font-semibold text-white"
+                  >
+                    Explore Its Syllabus
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </main>
 
-        <SyllabusDrawer
-          mode={mode}
-          selectedTarget={selectedTargetId ? TITLE_BY_ID[selectedTargetId] ?? null : null}
-          report={report}
-          directDependents={directDependents}
-          selectedEdge={selectedEdge}
-          titleById={TITLE_BY_ID}
-          watchedIds={watchedIds}
-          strengthFilter={strengthFilter}
-          onStrengthFilterChange={setStrengthFilter}
-          onSelectTarget={handleSelectTarget}
-          onClearEdge={() => setSelectedEdgeId(null)}
-          onToggleWatched={handleToggleWatched}
-          bubbleSnapshot={bubbleSnapshot}
-          titles={TITLES}
-        />
+        {/* Drawer (Full height on mobile when mobileTab==='drawer', side panel on desktop) */}
+        <div
+          className={`relative z-10 min-h-0 flex-1 lg:flex-none lg:flex ${
+            mobileTab === 'drawer' ? 'flex' : 'hidden lg:flex'
+          }`}
+        >
+          <SyllabusDrawer
+            mode={mode}
+            targetTitle={targetTitle}
+            report={report}
+            directDependents={directDependents}
+            inspectedTitle={inspectedTitle}
+            selectedEdge={selectedEdge}
+            titleById={TITLE_BY_ID}
+            watchedIds={watchedIds}
+            scope={scope}
+            onScopeChange={setScope}
+            onInspectTitle={handleInspectTitle}
+            onSetTarget={handleSetTarget}
+            onClearEdge={() => setSelectedEdgeId(null)}
+            onToggleWatched={handleToggleWatched}
+            bubbleSnapshot={bubbleSnapshot}
+            titles={TITLES}
+          />
+        </div>
       </div>
+
+      <TutorialModal open={tutorialOpen} onClose={handleCloseTutorial} />
     </div>
   );
 }
