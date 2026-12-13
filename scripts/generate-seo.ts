@@ -14,16 +14,24 @@ import type { TitleNode } from '../src/types/mcu';
 const SITE_URL = 'https://mcu-syllabus-graph.vercel.app';
 const FLAGSHIP_IDS = new Set([
   'avengers-doomsday-2026',
+  'visionquest-s1-2026',
   'spider-man-brand-new-day-2026',
   'daredevil-born-again-s2-2026',
-  'deadpool-wolverine-2024',
-  'spider-man-nwh-2021',
+  'wonder-man-s1-2026',
+  'marvel-zombies-2025',
   'fantastic-four-first-steps-2025',
+  'ironheart-s1-2025',
   'thunderbolts-2025',
-  'cap-brave-new-world-2025',
   'daredevil-born-again-s1-2025',
+  'cap-brave-new-world-2025',
+  'agatha-all-along-s1-2024',
+  'deadpool-wolverine-2024',
   'the-marvels-2023',
   'doctor-strange-mom-2022',
+  'wakanda-forever-2022',
+  'spider-man-nwh-2021',
+  'eternals-2021',
+  'shang-chi-2021',
 ]);
 
 function escapeHtml(value: string): string {
@@ -363,7 +371,7 @@ function renderHomePage(baseHtml: string): string {
         <ul>${guidesHtml}</ul>
       </section>
       <section class="mt-6">
-        <h2>Curated 69-Title Bridge Catalog</h2>
+        <h2>Curated ${TITLES.length}-Title Bridge Catalog</h2>
         <ul>${allCatalogHtml}</ul>
       </section>
     </main>
@@ -448,7 +456,7 @@ function generateLlmsFiles(distDir: string): void {
 ## Key Pages
 - [Interactive Explorer](${SITE_URL}/): Focused prerequisite trees with Core, Recommended (relevance-decayed), and Full Recursive modes.
 - [MCU Bubble Timeline (2008–2026)](${SITE_URL}/bubble): Year-by-year expansion showing when external franchises entered the MCU (${b2026.externalPulledCount} external titles pulled back to ${b2026.earliestExternalYear}; standalone spin-offs Madame Web, Kraven, and The New Mutants remain outside).
-- [Full Machine-Readable Graph & Bridges](${SITE_URL}/llms-full.txt): Complete 69-title catalog, direct dependency edges, and character bridge explanations.
+- [Full Machine-Readable Graph & Bridges](${SITE_URL}/llms-full.txt): Complete ${TITLES.length}-title catalog, direct dependency edges, and character bridge explanations.
 
 ## Flagship Watch Syllabi
 ${flagshipLines}
@@ -495,7 +503,7 @@ ${flagshipLines}
 ## Cross-Universe & Post-Credits Bridges
 ${bridgesSection}
 
-## All 69 Curated Titles
+## All ${TITLES.length} Curated Titles
 ${titlesSection}
 `;
 

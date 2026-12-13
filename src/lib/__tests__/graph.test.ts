@@ -131,4 +131,31 @@ describe('MCU Syllabus Graph Integrity & Traversal', () => {
     expect(bubble2026.connectedNodeIds.has('kraven-2024')).toBe(false);
     expect(bubble2026.connectedNodeIds.has('new-mutants-2020')).toBe(false);
   });
+
+  it('connects newly added Phase 1-6 and legacy bridges accurately', () => {
+    const visionQuest = getPrerequisites('visionquest-s1-2026', TITLES, EDGES, { scope: 'full' })!;
+    const vqIds = new Set(visionQuest.allAncestors.map((a) => a.node.id));
+    expect(vqIds.has('age-of-ultron-2015')).toBe(true);
+    expect(vqIds.has('wandavision-s1-2021')).toBe(true);
+    expect(vqIds.has('agatha-all-along-s1-2024')).toBe(true);
+    expect(vqIds.has('agent-carter-s1-2015')).toBe(true);
+
+    const wonderMan = getPrerequisites('wonder-man-s1-2026', TITLES, EDGES, { scope: 'balanced' })!;
+    const wmIds = new Set(wonderMan.allAncestors.map((a) => a.node.id));
+    expect(wmIds.has('shang-chi-2021')).toBe(true);
+    expect(wmIds.has('iron-man-3-2013')).toBe(true);
+
+    const bnw = getPrerequisites('cap-brave-new-world-2025', TITLES, EDGES, { scope: 'core' })!;
+    expect(bnw.allAncestors.some((a) => a.node.id === 'eternals-2021')).toBe(true);
+    expect(bnw.allAncestors.some((a) => a.node.id === 'incredible-hulk-2008')).toBe(true);
+
+    const bornAgainS2 = getPrerequisites('daredevil-born-again-s2-2026', TITLES, EDGES, {
+      scope: 'full',
+    })!;
+    expect(bornAgainS2.allAncestors.some((a) => a.node.id === 'luke-cage-s1-2016')).toBe(true);
+    expect(bornAgainS2.allAncestors.some((a) => a.node.id === 'iron-fist-s1-2017')).toBe(true);
+
+    const venom3 = getPrerequisites('venom-last-dance-2024', TITLES, EDGES, { scope: 'balanced' })!;
+    expect(venom3.allAncestors.some((a) => a.node.id === 'spider-man-nwh-2021')).toBe(true);
+  });
 });

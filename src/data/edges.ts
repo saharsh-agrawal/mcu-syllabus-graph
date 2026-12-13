@@ -2,7 +2,7 @@ import type { DependencyEdge } from '../types/mcu';
 
 export const EDGES: DependencyEdge[] = [
   // ============================================
-  // NEW LINE (BLADE) INTERNAL CHAIN & MCU BRIDGE
+  // PRE-MCU LEGACY (BLADE / DAREDEVIL / FF) & MCU BRIDGES
   // ============================================
   {
     id: 'e-blade1-blade2',
@@ -40,10 +40,6 @@ export const EDGES: DependencyEdge[] = [
       summary: 'Wesley Snipes reprises his 1998–2004 Blade in the Void, folding the New Line trilogy into MCU multiverse canon.',
     },
   },
-
-  // ============================================
-  // FOX LEGACY (DAREDEVIL / ELEKTRA / FF) & MCU BRIDGE
-  // ============================================
   {
     id: 'e-dd2003-elektra',
     from: 'daredevil-2003',
@@ -121,6 +117,66 @@ export const EDGES: DependencyEdge[] = [
     },
   },
   {
+    id: 'e-x2-origins',
+    from: 'x2-2003',
+    to: 'xmen-origins-wolverine-2009',
+    linkType: 'sequel',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Logan / Wolverine', 'William Stryker'],
+      mechanism: 'Weapon X prequel',
+      summary: 'Expands Logan’s Weapon X history teased in X2 and debuts Ryan Reynolds’s first Wade Wilson.',
+    },
+  },
+  {
+    id: 'e-origins-dp2',
+    from: 'xmen-origins-wolverine-2009',
+    to: 'deadpool-2-2018',
+    linkType: 'cameo_nod',
+    strength: 'cameo',
+    bridgeDetails: {
+      characters: ['Weapon XI / Deadpool (Ryan Reynolds)'],
+      mechanism: 'Post-credits timeline cleanup',
+      summary: 'Deadpool uses Cable’s time device in Deadpool 2’s credits to shoot his Origins Weapon XI self.',
+    },
+  },
+  {
+    id: 'e-origins-dpw',
+    from: 'xmen-origins-wolverine-2009',
+    to: 'deadpool-wolverine-2024',
+    linkType: 'multiverse_bridge',
+    strength: 'cameo',
+    bridgeDetails: {
+      characters: ['Sabretooth (Tyler Mane)', 'Weapon X callbacks'],
+      mechanism: 'TVA Void variant',
+      summary: 'Brings Fox Sabretooth into the Void alongside Fox-era mutant variants.',
+    },
+  },
+  {
+    id: 'e-x3-wolverine2013',
+    from: 'xmen-last-stand-2006',
+    to: 'the-wolverine-2013',
+    linkType: 'sequel',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Logan / Wolverine', 'Jean Grey'],
+      mechanism: 'Post-Last Stand continuation',
+      summary: 'Follows Logan grappling with Jean Grey’s death before his Japan mission.',
+    },
+  },
+  {
+    id: 'e-wolverine2013-dofp',
+    from: 'the-wolverine-2013',
+    to: 'xmen-dofp-2014',
+    linkType: 'post_credits',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Wolverine', 'Professor X', 'Magneto'],
+      mechanism: 'Airport post-credits Sentinels tease',
+      summary: 'Professor X and Magneto recruit Logan at the airport, launching Days of Future Past.',
+    },
+  },
+  {
     id: 'e-x3-dofp',
     from: 'xmen-last-stand-2006',
     to: 'xmen-dofp-2014',
@@ -142,6 +198,42 @@ export const EDGES: DependencyEdge[] = [
       characters: ['Young Charles Xavier', 'Young Erik Lehnsherr', 'Mystique', 'Beast'],
       mechanism: 'Prequel timeline convergence',
       summary: 'Unites the 1960s First Class cast with the original Fox trilogy.',
+    },
+  },
+  {
+    id: 'e-dofp-apocalypse',
+    from: 'xmen-dofp-2014',
+    to: 'xmen-apocalypse-2016',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Charles Xavier', 'Magneto', 'Mystique', 'Jean Grey', 'Cyclops'],
+      mechanism: 'Revised Fox timeline sequel',
+      summary: 'Continues the altered 1980s X-Men timeline after Days of Future Past.',
+    },
+  },
+  {
+    id: 'e-apocalypse-darkphoenix',
+    from: 'xmen-apocalypse-2016',
+    to: 'dark-phoenix-2019',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Jean Grey', 'Professor X', 'Magneto', 'Cyclops'],
+      mechanism: 'Direct sequel',
+      summary: 'Pays off Jean Grey’s Phoenix Force awakening teased in Apocalypse.',
+    },
+  },
+  {
+    id: 'e-apocalypse-logan',
+    from: 'xmen-apocalypse-2016',
+    to: 'logan-2017',
+    linkType: 'post_credits',
+    strength: 'cameo',
+    bridgeDetails: {
+      characters: ['Essex Corp / X-23 DNA tease'],
+      mechanism: 'Post-credits Weapon X vial setup',
+      summary: 'Essex Corp collects Logan’s blood at Alkali Lake, teasing Laura / X-23’s creation.',
     },
   },
   {
@@ -329,6 +421,30 @@ export const EDGES: DependencyEdge[] = [
     },
   },
   {
+    id: 'e-venom2-venom3',
+    from: 'venom-carnage-2021',
+    to: 'venom-last-dance-2024',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Eddie Brock / Venom (Tom Hardy)', 'Mulligan'],
+      mechanism: 'Direct trilogy finale',
+      summary: 'Concludes the Venom trilogy following Carnage’s defeat and Eddie’s fugitive status.',
+    },
+  },
+  {
+    id: 'e-nwh-venom3',
+    from: 'spider-man-nwh-2021',
+    to: 'venom-last-dance-2024',
+    linkType: 'post_credits',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Eddie Brock / Venom (Tom Hardy)'],
+      mechanism: 'Direct post-credits continuation',
+      summary: 'Venom: The Last Dance opens right in the Mexican bar from No Way Home’s mid-credits return.',
+    },
+  },
+  {
     id: 'e-homecoming-morbius',
     from: 'spider-man-homecoming-2017',
     to: 'morbius-2022',
@@ -405,6 +521,18 @@ export const EDGES: DependencyEdge[] = [
   // MARVEL TELEVISION (ABC / NETFLIX) & MCU CANON BRIDGES
   // ============================================
   {
+    id: 'e-avengers-aos1',
+    from: 'avengers-2012',
+    to: 'aos-s1-2013',
+    linkType: 'mcu_thread',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Phil Coulson', 'Nick Fury', 'Maria Hill'],
+      mechanism: 'Post-Avengers TV spin-off',
+      summary: 'Follows Phil Coulson’s resurrection and S.H.I.E.L.D. team after the Battle of New York.',
+    },
+  },
+  {
     id: 'e-cap1-carter',
     from: 'cap-first-avenger-2011',
     to: 'agent-carter-s1-2015',
@@ -426,6 +554,18 @@ export const EDGES: DependencyEdge[] = [
       characters: ['Edwin Jarvis (James D’Arcy)'],
       mechanism: 'First TV-to-film character crossover',
       summary: 'James D’Arcy reprises ABC’s Edwin Jarvis in the 1970 Camp Lehigh Time Heist scene.',
+    },
+  },
+  {
+    id: 'e-carter-visionquest',
+    from: 'agent-carter-s1-2015',
+    to: 'visionquest-s1-2026',
+    linkType: 'canon_bridge',
+    strength: 'cameo',
+    bridgeDetails: {
+      characters: ['Edwin Jarvis / J.A.R.V.I.S. (James D’Arcy)'],
+      mechanism: 'Legacy AI avatar return',
+      summary: 'James D’Arcy returns in VisionQuest as the physical/AI avatar of J.A.R.V.I.S.',
     },
   },
   {
@@ -465,6 +605,18 @@ export const EDGES: DependencyEdge[] = [
     },
   },
   {
+    id: 'e-jj1-lukecage1',
+    from: 'jessica-jones-s1-2015',
+    to: 'luke-cage-s1-2016',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Luke Cage (Mike Colter)', 'Claire Temple'],
+      mechanism: 'Netflix spin-off continuation',
+      summary: 'Follows Luke Cage relocating to Harlem after his Jessica Jones Season 1 arc.',
+    },
+  },
+  {
     id: 'e-dd2-punisher1',
     from: 'daredevil-s2-2016',
     to: 'punisher-s1-2017',
@@ -474,6 +626,18 @@ export const EDGES: DependencyEdge[] = [
       characters: ['Frank Castle / The Punisher (Jon Bernthal)', 'Karen Page'],
       mechanism: 'Spin-off series',
       summary: 'Continues Frank Castle’s war on his family’s killers after Daredevil Season 2.',
+    },
+  },
+  {
+    id: 'e-dd2-ironfist1',
+    from: 'daredevil-s2-2016',
+    to: 'iron-fist-s1-2017',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['The Hand', 'Madame Gao', 'Claire Temple'],
+      mechanism: 'Shared Netflix Hand conspiracy',
+      summary: 'Expands The Hand’s NYC infiltration introduced in Daredevil Seasons 1–2.',
     },
   },
   {
@@ -495,9 +659,33 @@ export const EDGES: DependencyEdge[] = [
     linkType: 'sequel',
     strength: 'essential',
     bridgeDetails: {
-      characters: ['Jessica Jones (Krysten Ritter)', 'Luke Cage (Mike Colter)'],
+      characters: ['Jessica Jones (Krysten Ritter)'],
       mechanism: 'Netflix crossover miniseries',
-      summary: 'Brings Jessica Jones and Luke Cage together with Matt Murdock in NYC.',
+      summary: 'Brings Jessica Jones together with Daredevil, Luke Cage, and Iron Fist in NYC.',
+    },
+  },
+  {
+    id: 'e-lukecage1-defenders',
+    from: 'luke-cage-s1-2016',
+    to: 'defenders-s1-2017',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Luke Cage (Mike Colter)'],
+      mechanism: 'Netflix crossover miniseries',
+      summary: 'Continues Luke Cage’s arc into the four-hero Midland Circle battle.',
+    },
+  },
+  {
+    id: 'e-ironfist1-defenders',
+    from: 'iron-fist-s1-2017',
+    to: 'defenders-s1-2017',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Danny Rand / Iron Fist', 'Colleen Wing'],
+      mechanism: 'Netflix crossover miniseries',
+      summary: 'Danny Rand’s battle with The Hand directly triggers The Defenders.',
     },
   },
   {
@@ -562,18 +750,42 @@ export const EDGES: DependencyEdge[] = [
   },
 
   // ============================================
-  // MAINLINE MCU CORE SPINE (2008 – 2026)
+  // MAINLINE MCU PHASE 1–3 SPINE (2008 – 2019)
   // ============================================
   {
-    id: 'e-im1-avengers',
+    id: 'e-im1-im2',
     from: 'iron-man-2008',
+    to: 'iron-man-2-2010',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Tony Stark / Iron Man', 'James Rhodes', 'Nick Fury'],
+      mechanism: 'Direct sequel',
+      summary: 'Continues Tony’s public Iron Man arc and introduces Natasha Romanoff & War Machine.',
+    },
+  },
+  {
+    id: 'e-im2-avengers',
+    from: 'iron-man-2-2010',
     to: 'avengers-2012',
     linkType: 'mcu_thread',
     strength: 'essential',
     bridgeDetails: {
-      characters: ['Tony Stark / Iron Man', 'Nick Fury', 'Phil Coulson'],
-      mechanism: 'Avengers Initiative setup',
-      summary: 'Establishes Tony Stark and Nick Fury’s Avengers Initiative post-credits.',
+      characters: ['Tony Stark', 'Natasha Romanoff / Black Widow', 'Nick Fury'],
+      mechanism: 'Avengers Initiative Phase 1 setup',
+      summary: 'Brings Natasha Romanoff and S.H.I.E.L.D. oversight directly into The Avengers.',
+    },
+  },
+  {
+    id: 'e-thor1-avengers',
+    from: 'thor-2011',
+    to: 'avengers-2012',
+    linkType: 'mcu_thread',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Thor', 'Loki', 'Hawkeye', 'Erik Selvig'],
+      mechanism: 'Main villain & Tesseract setup',
+      summary: 'Introduces Loki’s rivalry with Thor and the Tesseract post-credits hook.',
     },
   },
   {
@@ -589,6 +801,18 @@ export const EDGES: DependencyEdge[] = [
     },
   },
   {
+    id: 'e-hulk-shangchi',
+    from: 'incredible-hulk-2008',
+    to: 'shang-chi-2021',
+    linkType: 'cameo_nod',
+    strength: 'cameo',
+    bridgeDetails: {
+      characters: ['Emil Blonsky / Abomination (Tim Roth)'],
+      mechanism: 'Macau cage-fight return',
+      summary: 'Tim Roth’s Abomination returns after 13 years fighting Wong in Shang-Chi.',
+    },
+  },
+  {
     id: 'e-hulk-bnw',
     from: 'incredible-hulk-2008',
     to: 'cap-brave-new-world-2025',
@@ -598,6 +822,42 @@ export const EDGES: DependencyEdge[] = [
       characters: ['Samuel Sterns / The Leader', 'Thaddeus Ross', 'Betty Ross'],
       mechanism: '17-year delayed MCU payoff',
       summary: 'Directly resolves the 2008 Incredible Hulk cliffhanger of Samuel Sterns’s gamma mutation.',
+    },
+  },
+  {
+    id: 'e-avengers-im3',
+    from: 'avengers-2012',
+    to: 'iron-man-3-2013',
+    linkType: 'mcu_thread',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Tony Stark / Iron Man'],
+      mechanism: 'Battle of New York trauma',
+      summary: 'Tony’s wormhole anxiety drives his suit obsession and introduces Trevor Slattery.',
+    },
+  },
+  {
+    id: 'e-thor1-thor2',
+    from: 'thor-2011',
+    to: 'thor-dark-world-2013',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Thor', 'Jane Foster', 'Loki', 'Frigga'],
+      mechanism: 'Direct sequel',
+      summary: 'Follows Jane Foster bonding with the Aether (Reality Stone) on Asgard.',
+    },
+  },
+  {
+    id: 'e-avengers-thor2',
+    from: 'avengers-2012',
+    to: 'thor-dark-world-2013',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Thor', 'Loki'],
+      mechanism: 'Loki imprisoned after NY invasion',
+      summary: 'Thor brings Loki back to Asgard in chains following The Avengers.',
     },
   },
   {
@@ -625,6 +885,66 @@ export const EDGES: DependencyEdge[] = [
     },
   },
   {
+    id: 'e-avengers-gotg1',
+    from: 'avengers-2012',
+    to: 'gotg-2014',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Thanos', 'Infinity Stones'],
+      mechanism: 'Mid-credits cosmic setup',
+      summary: 'Expands Thanos and the cosmic Infinity Stone lore first teased in The Avengers.',
+    },
+  },
+  {
+    id: 'e-ws-aou',
+    from: 'cap-winter-soldier-2014',
+    to: 'age-of-ultron-2015',
+    linkType: 'post_credits',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Wanda Maximoff', 'Pietro Maximoff', 'Baron Strucker'],
+      mechanism: 'Mid-credits Hydra base tease',
+      summary: 'Introduces Wanda and Pietro with Loki’s Mind Stone scepter right into Age of Ultron’s opening.',
+    },
+  },
+  {
+    id: 'e-im3-aou',
+    from: 'iron-man-3-2013',
+    to: 'age-of-ultron-2015',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Tony Stark', 'J.A.R.V.I.S.'],
+      mechanism: 'Global defense armor mindset',
+      summary: 'Tony’s “suit of armor around the world” fixation leads to building Ultron.',
+    },
+  },
+  {
+    id: 'e-avengers-antman1',
+    from: 'avengers-2012',
+    to: 'ant-man-2015',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Scott Lang', 'Hank Pym', 'Falcon'],
+      mechanism: 'Shared Avengers Compound & Pym history',
+      summary: 'Scott infiltrates the Avengers’ new upstate facility and fights Sam Wilson.',
+    },
+  },
+  {
+    id: 'e-aou-cw',
+    from: 'age-of-ultron-2015',
+    to: 'civil-war-2016',
+    linkType: 'mcu_thread',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Wanda Maximoff', 'Vision', 'Tony Stark', 'Steve Rogers'],
+      mechanism: 'Sokovia Accords trigger',
+      summary: 'Sokovia’s destruction directly drives the Sokovia Accords splitting the Avengers.',
+    },
+  },
+  {
     id: 'e-ws-cw',
     from: 'cap-winter-soldier-2014',
     to: 'civil-war-2016',
@@ -634,6 +954,30 @@ export const EDGES: DependencyEdge[] = [
       characters: ['Steve Rogers', 'Bucky Barnes', 'Sam Wilson'],
       mechanism: 'Direct Captain America sequel',
       summary: 'Bucky’s Hydra past splits Steve Rogers and Tony Stark.',
+    },
+  },
+  {
+    id: 'e-antman1-cw',
+    from: 'ant-man-2015',
+    to: 'civil-war-2016',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Scott Lang / Ant-Man'],
+      mechanism: 'Team Cap recruitment',
+      summary: 'Falcon recruits Scott Lang for the Leipzig airport clash.',
+    },
+  },
+  {
+    id: 'e-gotg1-gotg2',
+    from: 'gotg-2014',
+    to: 'gotg-vol2-2017',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Star-Lord', 'Gamora', 'Rocket', 'Groot', 'Drax', 'Nebula'],
+      mechanism: 'Direct sequel',
+      summary: 'Continues the Guardians team and deepens Gamora & Nebula’s sister rivalry.',
     },
   },
   {
@@ -649,15 +993,63 @@ export const EDGES: DependencyEdge[] = [
     },
   },
   {
-    id: 'e-cw-bw',
-    from: 'civil-war-2016',
-    to: 'black-widow-2021',
+    id: 'e-thor2-ragnarok',
+    from: 'thor-dark-world-2013',
+    to: 'thor-ragnarok-2017',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Thor', 'Loki', 'Odin'],
+      mechanism: 'Direct sequel',
+      summary: 'Resolves Loki impersonating Odin after Thor: The Dark World’s cliffhanger.',
+    },
+  },
+  {
+    id: 'e-aou-ragnarok',
+    from: 'age-of-ultron-2015',
+    to: 'thor-ragnarok-2017',
     linkType: 'mcu_thread',
     strength: 'recommended',
     bridgeDetails: {
-      characters: ['Natasha Romanoff', 'Thaddeus Ross'],
-      mechanism: 'Sokovia Accords fugitive period',
-      summary: 'Takes place immediately after Civil War while Natasha is on the run.',
+      characters: ['Bruce Banner / Hulk'],
+      mechanism: 'Quinjet Sakaar disappearance',
+      summary: 'Explains where Hulk went after flying off in the Quinjet at Age of Ultron’s finale.',
+    },
+  },
+  {
+    id: 'e-strange1-ragnarok',
+    from: 'doctor-strange-2016',
+    to: 'thor-ragnarok-2017',
+    linkType: 'cameo_nod',
+    strength: 'cameo',
+    bridgeDetails: {
+      characters: ['Doctor Strange'],
+      mechanism: 'Sanctum Sanctorum cameo',
+      summary: 'Doctor Strange helps Thor and Loki locate Odin in Norway.',
+    },
+  },
+  {
+    id: 'e-cw-bp1',
+    from: 'civil-war-2016',
+    to: 'black-panther-2018',
+    linkType: 'mcu_thread',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['T’Challa / Black Panther', 'Everett Ross'],
+      mechanism: 'Direct post-Civil War coronation',
+      summary: 'Picks up right after King T’Chaka’s assassination as T’Challa assumes the throne.',
+    },
+  },
+  {
+    id: 'e-aou-bp1',
+    from: 'age-of-ultron-2015',
+    to: 'black-panther-2018',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Ulysses Klaue'],
+      mechanism: 'Vibranium smuggler continuity',
+      summary: 'Continues Ulysses Klaue’s Vibranium theft history from Age of Ultron.',
     },
   },
   {
@@ -685,6 +1077,42 @@ export const EDGES: DependencyEdge[] = [
     },
   },
   {
+    id: 'e-ragnarok-iw',
+    from: 'thor-ragnarok-2017',
+    to: 'infinity-war-2018',
+    linkType: 'post_credits',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Thor', 'Loki', 'Hulk', 'Thanos'],
+      mechanism: 'Immediate Statesman ambush',
+      summary: 'Infinity War opens the exact second after Ragnarok’s mid-credits Sanctuary II ambush.',
+    },
+  },
+  {
+    id: 'e-gotg2-iw',
+    from: 'gotg-vol2-2017',
+    to: 'infinity-war-2018',
+    linkType: 'mcu_thread',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Guardians of the Galaxy', 'Gamora', 'Nebula', 'Mantis'],
+      mechanism: 'Thanos family showdown',
+      summary: 'Brings the Guardians roster and Gamora/Nebula’s ties to Thanos into Infinity War.',
+    },
+  },
+  {
+    id: 'e-bp1-iw',
+    from: 'black-panther-2018',
+    to: 'infinity-war-2018',
+    linkType: 'mcu_thread',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['T’Challa', 'Shuri', 'Okoye', 'Wakanda'],
+      mechanism: 'Wakanda final battleground',
+      summary: 'Establishes Wakanda’s technology and Bucky’s recovery ahead of Thanos’s invasion.',
+    },
+  },
+  {
     id: 'e-homecoming-iw',
     from: 'spider-man-homecoming-2017',
     to: 'infinity-war-2018',
@@ -694,6 +1122,30 @@ export const EDGES: DependencyEdge[] = [
       characters: ['Peter Parker', 'Tony Stark'],
       mechanism: 'Iron Spider mentor bond',
       summary: 'Establishes the Iron Spider suit and Peter’s bond with Tony Stark.',
+    },
+  },
+  {
+    id: 'e-antman1-antman2',
+    from: 'ant-man-2015',
+    to: 'ant-man-wasp-2018',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Scott Lang', 'Hope van Dyne', 'Hank Pym', 'Janet van Dyne'],
+      mechanism: 'Direct sequel',
+      summary: 'Continues the Pym family rescue mission into the Quantum Realm.',
+    },
+  },
+  {
+    id: 'e-cw-antman2',
+    from: 'civil-war-2016',
+    to: 'ant-man-wasp-2018',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Scott Lang', 'Jimmy Woo'],
+      mechanism: 'Post-Leipzig house arrest',
+      summary: 'Scott’s ankle-monitor house arrest stems directly from siding with Steve Rogers.',
     },
   },
   {
@@ -709,6 +1161,30 @@ export const EDGES: DependencyEdge[] = [
     },
   },
   {
+    id: 'e-antman2-endgame',
+    from: 'ant-man-wasp-2018',
+    to: 'endgame-2019',
+    linkType: 'post_credits',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Scott Lang / Ant-Man', 'Quantum Tunnel'],
+      mechanism: 'Quantum Realm Time Heist key',
+      summary: 'Ant-Man 2’s mid-credits traps Scott in the Quantum Realm, unlocking Time Heist physics.',
+    },
+  },
+  {
+    id: 'e-thor2-endgame',
+    from: 'thor-dark-world-2013',
+    to: 'endgame-2019',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Thor', 'Rocket', 'Frigga', 'Jane Foster'],
+      mechanism: '2013 Asgard Time Heist stop',
+      summary: 'Thor and Rocket revisit the events of The Dark World to extract the Reality Stone.',
+    },
+  },
+  {
     id: 'e-capmarvel-endgame',
     from: 'captain-marvel-2019',
     to: 'endgame-2019',
@@ -720,6 +1196,10 @@ export const EDGES: DependencyEdge[] = [
       summary: 'Introduces Carol Danvers right before she rescues Tony Stark and fights Thanos.',
     },
   },
+
+  // ============================================
+  // MAINLINE MCU PHASE 4–6 SPINE (2019 – 2026)
+  // ============================================
   {
     id: 'e-endgame-ffh',
     from: 'endgame-2019',
@@ -742,6 +1222,18 @@ export const EDGES: DependencyEdge[] = [
       characters: ['Wanda Maximoff', 'Vision'],
       mechanism: 'Grief over Vision’s death',
       summary: 'Wanda’s loss across Infinity War/Endgame sparks the Westview Hex.',
+    },
+  },
+  {
+    id: 'e-aou-wv',
+    from: 'age-of-ultron-2015',
+    to: 'wandavision-s1-2021',
+    linkType: 'mcu_thread',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Wanda Maximoff', 'Vision', 'Pietro'],
+      mechanism: 'Core relationship & Sokovia roots',
+      summary: 'Establishes Wanda and Vision’s shared Mind Stone origin.',
     },
   },
   {
@@ -778,6 +1270,102 @@ export const EDGES: DependencyEdge[] = [
       characters: ['2012 Variant Loki'],
       mechanism: '2012 Tesseract Time Heist escape',
       summary: 'Tracks the 2012 Loki who escapes with the Tesseract during Endgame’s Time Heist.',
+    },
+  },
+  {
+    id: 'e-cw-bw',
+    from: 'civil-war-2016',
+    to: 'black-widow-2021',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Natasha Romanoff', 'Thaddeus Ross'],
+      mechanism: 'Sokovia Accords fugitive period',
+      summary: 'Takes place immediately after Civil War while Natasha is on the run.',
+    },
+  },
+  {
+    id: 'e-im2-bw',
+    from: 'iron-man-2-2010',
+    to: 'black-widow-2021',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Natasha Romanoff'],
+      mechanism: 'Early S.H.I.E.L.D. history',
+      summary: 'Connects to Natasha’s earliest MCU debut and Budapest history.',
+    },
+  },
+  {
+    id: 'e-loki1-whatif1',
+    from: 'loki-s1-2021',
+    to: 'what-if-s1-2021',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['The Watcher', 'Multiverse Branches'],
+      mechanism: 'Sacred Timeline branching',
+      summary: 'Explores alternate realities sprouting across the newly freed multiverse.',
+    },
+  },
+  {
+    id: 'e-whatif1-mom',
+    from: 'what-if-s1-2021',
+    to: 'doctor-strange-mom-2022',
+    linkType: 'cameo_nod',
+    strength: 'cameo',
+    bridgeDetails: {
+      characters: ['Captain Carter (Earth-838)', 'Sinister Strange echoes'],
+      mechanism: 'Animated-to-live-action multiverse parallel',
+      summary: 'Introduces Captain Carter before Hayley Atwell plays an Earth-838 Illuminati variant.',
+    },
+  },
+  {
+    id: 'e-im3-shangchi',
+    from: 'iron-man-3-2013',
+    to: 'shang-chi-2021',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Trevor Slattery (Ben Kingsley)', 'The Ten Rings'],
+      mechanism: 'Real Mandarin payoff',
+      summary: 'Wenwu kidnaps Trevor Slattery for impersonating the Ten Rings leader in Iron Man 3.',
+    },
+  },
+  {
+    id: 'e-strange1-shangchi',
+    from: 'doctor-strange-2016',
+    to: 'shang-chi-2021',
+    linkType: 'post_credits',
+    strength: 'cameo',
+    bridgeDetails: {
+      characters: ['Wong', 'Bruce Banner', 'Carol Danvers'],
+      mechanism: 'Ten Rings cosmic beacon post-credits',
+      summary: 'Wong brings Shang-Chi and Katy into Kamar-Taj to analyze the Rings’ mysterious signal.',
+    },
+  },
+  {
+    id: 'e-endgame-eternals',
+    from: 'endgame-2019',
+    to: 'eternals-2021',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Celestial Tiamut'],
+      mechanism: 'Post-Blip Emergence trigger',
+      summary: 'Restoring half the universe’s population provides the energy for Tiamut’s partial Emergence.',
+    },
+  },
+  {
+    id: 'e-eternals-bnw',
+    from: 'eternals-2021',
+    to: 'cap-brave-new-world-2025',
+    linkType: 'mcu_thread',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Celestial Island (Tiamut)', 'Adamantium'],
+      mechanism: 'Geopolitical Adamantium payoff',
+      summary: 'World powers clash over Adamantium mined from the petrified Celestial Tiamut.',
     },
   },
   {
@@ -829,6 +1417,18 @@ export const EDGES: DependencyEdge[] = [
     },
   },
   {
+    id: 'e-endgame-moonknight',
+    from: 'endgame-2019',
+    to: 'moon-knight-s1-2022',
+    linkType: 'mcu_thread',
+    strength: 'cameo',
+    bridgeDetails: {
+      characters: ['Marc Spector / Khonshu'],
+      mechanism: 'Post-Blip Earth-616 era',
+      summary: 'Establishes the supernatural Egyptian avatar corner inside post-Endgame Earth-616.',
+    },
+  },
+  {
     id: 'e-wv-mom',
     from: 'wandavision-s1-2021',
     to: 'doctor-strange-mom-2022',
@@ -853,6 +1453,138 @@ export const EDGES: DependencyEdge[] = [
     },
   },
   {
+    id: 'e-ragnarok-thor4',
+    from: 'thor-ragnarok-2017',
+    to: 'thor-love-thunder-2022',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Thor', 'Valkyrie', 'Korg'],
+      mechanism: 'Direct Thor sequel',
+      summary: 'Continues Valkyrie’s New Asgard rule and Thor’s cosmic journey.',
+    },
+  },
+  {
+    id: 'e-endgame-thor4',
+    from: 'endgame-2019',
+    to: 'thor-love-thunder-2022',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Thor', 'Guardians of the Galaxy'],
+      mechanism: 'Asgardians of the Galaxy handoff',
+      summary: 'Opens with Thor adventuring alongside the Guardians after Endgame.',
+    },
+  },
+  {
+    id: 'e-endgame-werewolf',
+    from: 'endgame-2019',
+    to: 'werewolf-by-night-2022',
+    linkType: 'mcu_thread',
+    strength: 'cameo',
+    bridgeDetails: {
+      characters: ['Jack Russell', 'Elsa Bloodstone', 'Man-Thing'],
+      mechanism: 'Monster-hunting corner of Earth-616',
+      summary: 'Introduces the monster-hunter Bloodstone family and Man-Thing.',
+    },
+  },
+  {
+    id: 'e-bp1-wakandaforever',
+    from: 'black-panther-2018',
+    to: 'wakanda-forever-2022',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Shuri', 'Ramonda', 'Okoye', 'M’Baku', 'Nakia'],
+      mechanism: 'Direct Black Panther sequel',
+      summary: 'Shuri inherits the Black Panther mantle and defends Wakanda against Talokan.',
+    },
+  },
+  {
+    id: 'e-tfatws-wakandaforever',
+    from: 'falcon-winter-soldier-s1-2021',
+    to: 'wakanda-forever-2022',
+    linkType: 'mcu_thread',
+    strength: 'cameo',
+    bridgeDetails: {
+      characters: ['Valentina Allegra de Fontaine', 'Everett Ross'],
+      mechanism: 'CIA Vibranium subplot',
+      summary: 'Reveals Valentina is CIA Director and Everett Ross’s ex-wife.',
+    },
+  },
+  {
+    id: 'e-gotg2-holiday',
+    from: 'gotg-vol2-2017',
+    to: 'gotg-holiday-special-2022',
+    linkType: 'sequel',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Peter Quill', 'Mantis', 'Drax', 'Rocket', 'Groot'],
+      mechanism: 'Ego sibling reveal payoff',
+      summary: 'Mantis reveals to Peter that she is Ego’s daughter and his sister.',
+    },
+  },
+  {
+    id: 'e-thor4-holiday',
+    from: 'thor-love-thunder-2022',
+    to: 'gotg-holiday-special-2022',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Guardians of the Galaxy'],
+      mechanism: 'Post-Thor Knowhere rebuild',
+      summary: 'Follows the Guardians after parting ways with Thor to buy Knowhere.',
+    },
+  },
+  {
+    id: 'e-holiday-gotg3',
+    from: 'gotg-holiday-special-2022',
+    to: 'gotg-vol3-2023',
+    linkType: 'sequel',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Peter Quill', 'Mantis', 'Cosmo', 'Kraglin'],
+      mechanism: 'Immediate Knowhere status quo',
+      summary: 'Opens on the rebuilt Knowhere headquarters established in the Holiday Special.',
+    },
+  },
+  {
+    id: 'e-antman2-quantumania',
+    from: 'ant-man-wasp-2018',
+    to: 'ant-man-quantumania-2023',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Scott Lang', 'Hope', 'Hank', 'Janet', 'Cassie Lang'],
+      mechanism: 'Direct Ant-Man trilogy finale',
+      summary: 'Explores Janet van Dyne’s hidden Quantum Realm history with Kang.',
+    },
+  },
+  {
+    id: 'e-loki1-quantumania',
+    from: 'loki-s1-2021',
+    to: 'ant-man-quantumania-2023',
+    linkType: 'mcu_thread',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Kang the Conqueror / He Who Remains variants'],
+      mechanism: 'Kang variant multiverse threat',
+      summary: 'Pays off He Who Remains’s warning about his countless dangerous variants.',
+    },
+  },
+  {
+    id: 'e-quantumania-loki2',
+    from: 'ant-man-quantumania-2023',
+    to: 'loki-s2-2023',
+    linkType: 'post_credits',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Victor Timely', 'Loki', 'Mobius'],
+      mechanism: 'Post-credits Victor Timely scene',
+      summary: 'Quantumania’s post-credits literally previews Loki and Mobius tracking Victor Timely in 1893.',
+    },
+  },
+  {
     id: 'e-loki1-loki2',
     from: 'loki-s1-2021',
     to: 'loki-s2-2023',
@@ -862,6 +1594,42 @@ export const EDGES: DependencyEdge[] = [
       characters: ['Loki', 'Mobius', 'Sylvie', 'O.B.'],
       mechanism: 'Direct season continuation',
       summary: 'Resolves the Loom crisis and transforms Loki into the God of Stories holding the multiverse.',
+    },
+  },
+  {
+    id: 'e-capmarvel-secretinvasion',
+    from: 'captain-marvel-2019',
+    to: 'secret-invasion-s1-2023',
+    linkType: 'mcu_thread',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Nick Fury', 'Talos', 'Gravik'],
+      mechanism: '30-year Skrull homeworld promise',
+      summary: 'Pays off Nick Fury and Carol Danvers’s 1995 promise to find the Skrulls a new home.',
+    },
+  },
+  {
+    id: 'e-ffh-secretinvasion',
+    from: 'spider-man-ffh-2019',
+    to: 'secret-invasion-s1-2023',
+    linkType: 'post_credits',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Nick Fury', 'Talos'],
+      mechanism: 'Orbital Skrull ship reveal',
+      summary: 'Follows Nick Fury returning to Earth after hiding aboard the Skrull space station.',
+    },
+  },
+  {
+    id: 'e-secretinvasion-marvels',
+    from: 'secret-invasion-s1-2023',
+    to: 'the-marvels-2023',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Nick Fury', 'S.A.B.E.R.', 'Skrull refugees'],
+      mechanism: 'Fury’s S.A.B.E.R. & Kree-Skrull fallout',
+      summary: 'Leads directly into Fury running S.A.B.E.R. and brokering Kree-Skrull peace talks.',
     },
   },
   {
@@ -922,6 +1690,30 @@ export const EDGES: DependencyEdge[] = [
       characters: ['TVA (Mr. Paradox, Hunter B-15)', 'Alioth'],
       mechanism: 'TVA, pruning & Void lore',
       summary: 'Deadpool & Wolverine’s entire plot runs on the TVA, pruning, and Alioth’s Void from Loki S1.',
+    },
+  },
+  {
+    id: 'e-wv-agatha',
+    from: 'wandavision-s1-2021',
+    to: 'agatha-all-along-s1-2024',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Agatha Harkness (Kathryn Hahn)', 'Billy Maximoff (Joe Locke)'],
+      mechanism: 'Direct WandaVision spin-off',
+      summary: 'Agatha breaks out of Wanda’s Westview spell and meets reincarnated Billy Maximoff.',
+    },
+  },
+  {
+    id: 'e-mom-agatha',
+    from: 'doctor-strange-mom-2022',
+    to: 'agatha-all-along-s1-2024',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Scarlet Witch (Mount Wundagore fallout)'],
+      mechanism: 'Darkhold & Wanda’s fate',
+      summary: 'Addresses the fallout of Wanda’s apparent death and the destroyed Darkhold.',
     },
   },
   {
@@ -1005,7 +1797,19 @@ export const EDGES: DependencyEdge[] = [
     bridgeDetails: {
       characters: ['Yelena Belova', 'Red Guardian', 'Taskmaster'],
       mechanism: 'Core Thunderbolts roster',
-      summary: 'Half the Thunderbolts / New Avengers roster originates in Black Widow.',
+      summary: 'Core members of the Thunderbolts / New Avengers roster originate in Black Widow.',
+    },
+  },
+  {
+    id: 'e-antman2-thunderbolts',
+    from: 'ant-man-wasp-2018',
+    to: 'thunderbolts-2025',
+    linkType: 'mcu_thread',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Ava Starr / Ghost (Hannah John-Kamen)'],
+      mechanism: 'Team roster member origin',
+      summary: 'Ghost joins the Thunderbolts / New Avengers following her Quantum phasing arc.',
     },
   },
   {
@@ -1018,6 +1822,78 @@ export const EDGES: DependencyEdge[] = [
       characters: ['Bucky Barnes', 'Sam Wilson (Avengers dispute)'],
       mechanism: 'Political & Avengers backdrop',
       summary: 'Follows Bucky’s political career and sets up the New Avengers name clash.',
+    },
+  },
+  {
+    id: 'e-wakandaforever-ironheart',
+    from: 'wakanda-forever-2022',
+    to: 'ironheart-s1-2025',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Riri Williams / Ironheart (Dominique Thorne)'],
+      mechanism: 'Direct solo series spin-off',
+      summary: 'Follows MIT genius Riri Williams returning to Chicago after Wakanda Forever.',
+    },
+  },
+  {
+    id: 'e-bp1-eyesofwakanda',
+    from: 'black-panther-2018',
+    to: 'eyes-of-wakanda-s1-2025',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Hatut Zeraze / War Dogs'],
+      mechanism: 'Wakanda Sacred Timeline history',
+      summary: 'Explores historical War Dogs retrieving stolen Vibranium artifacts.',
+    },
+  },
+  {
+    id: 'e-whatif1-zombies',
+    from: 'what-if-s1-2021',
+    to: 'marvel-zombies-2025',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Zombie Avengers', 'Surviving Heroes'],
+      mechanism: 'Direct What If...? S1E5 spin-off',
+      summary: 'Continues the zombie-apocalypse branch first introduced in What If...? Season 1.',
+    },
+  },
+  {
+    id: 'e-msmarvel-zombies',
+    from: 'ms-marvel-s1-2022',
+    to: 'marvel-zombies-2025',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Kamala Khan / Ms. Marvel (Iman Vellani)'],
+      mechanism: 'Lead survivor cast',
+      summary: 'Iman Vellani voices a lead surviving Kamala Khan fighting the undead Avengers.',
+    },
+  },
+  {
+    id: 'e-wakandaforever-zombies',
+    from: 'wakanda-forever-2022',
+    to: 'marvel-zombies-2025',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Riri Williams / Ironheart (Dominique Thorne)'],
+      mechanism: 'Lead survivor cast',
+      summary: 'Dominique Thorne returns as Ironheart among the new-generation survivors.',
+    },
+  },
+  {
+    id: 'e-shangchi-wonderman',
+    from: 'shang-chi-2021',
+    to: 'wonder-man-s1-2026',
+    linkType: 'mcu_thread',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Trevor Slattery (Ben Kingsley)'],
+      mechanism: 'Supporting mentor bridge',
+      summary: 'Trevor Slattery steps back into Hollywood and nudges Simon Williams toward Wonder Man.',
     },
   },
   {
@@ -1093,6 +1969,42 @@ export const EDGES: DependencyEdge[] = [
     },
   },
   {
+    id: 'e-wv-visionquest',
+    from: 'wandavision-s1-2021',
+    to: 'visionquest-s1-2026',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['White Vision (Paul Bettany)'],
+      mechanism: 'Direct WandaVision trilogy finale',
+      summary: 'Follows White Vision reclaiming his memories and identity after flying off in Westview.',
+    },
+  },
+  {
+    id: 'e-agatha-visionquest',
+    from: 'agatha-all-along-s1-2024',
+    to: 'visionquest-s1-2026',
+    linkType: 'sequel',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Billy Maximoff / Wiccan', 'Tommy Maximoff / Speed'],
+      mechanism: 'WandaVision trilogy payoff',
+      summary: 'Continues Billy’s quest for Tommy, reuniting Vision with his twin sons.',
+    },
+  },
+  {
+    id: 'e-aou-visionquest',
+    from: 'age-of-ultron-2015',
+    to: 'visionquest-s1-2026',
+    linkType: 'mcu_thread',
+    strength: 'essential',
+    bridgeDetails: {
+      characters: ['Ultron (James Spader)', 'Jocasta'],
+      mechanism: 'Creator AI antagonist return',
+      summary: 'James Spader returns as Ultron inside White Vision’s internal programming.',
+    },
+  },
+  {
     id: 'e-loki2-doomsday',
     from: 'loki-s2-2023',
     to: 'avengers-doomsday-2026',
@@ -1126,6 +2038,30 @@ export const EDGES: DependencyEdge[] = [
       characters: ['Gambit (Channing Tatum)', 'Deadpool', 'Wolverine'],
       mechanism: 'Earth-10005 & TVA survival',
       summary: 'Integrates Channing Tatum’s Gambit and Fox’s surviving timeline into the Doomsday roster.',
+    },
+  },
+  {
+    id: 'e-shangchi-doomsday',
+    from: 'shang-chi-2021',
+    to: 'avengers-doomsday-2026',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Shang-Chi (Simu Liu)', 'Ten Rings'],
+      mechanism: 'Avengers cosmic beacon payoff',
+      summary: 'Brings Shang-Chi and the Ten Rings mystery into the Avengers crossover.',
+    },
+  },
+  {
+    id: 'e-wakandaforever-doomsday',
+    from: 'wakanda-forever-2022',
+    to: 'avengers-doomsday-2026',
+    linkType: 'mcu_thread',
+    strength: 'recommended',
+    bridgeDetails: {
+      characters: ['Shuri', 'M’Baku', 'Namor'],
+      mechanism: 'Wakanda & Talokan ensemble',
+      summary: 'Unites Wakanda and Talokan alongside the Avengers against Doctor Doom.',
     },
   },
   {
