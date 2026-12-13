@@ -83,20 +83,93 @@ function shouldShowInitialTutorial(): boolean {
   }
 }
 
+interface InitialUrlState {
+  mode: ExplorerMode;
+  targetId: string;
+  scope: SyllabusScope;
+  bubbleYear: number;
+}
+
+function getInitialUrlState(): InitialUrlState {
+  const defaults: InitialUrlState = {
+    mode: 'syllabus',
+    targetId: 'deadpool-wolverine-2024',
+    scope: 'balanced',
+    bubbleYear: 2026,
+  };
+  if (typeof window === 'undefined') return defaults;
+
+  const { pathname, search } = window.location;
+  const params = new URLSearchParams(search);
+
+  let mode: ExplorerMode = defaults.mode;
+  let targetId = defaults.targetId;
+  let scope: SyllabusScope = defaults.scope;
+  let bubbleYear = defaults.bubbleYear;
+
+  if (pathname === '/bubble' || pathname === '/bubble/') {
+    mode = 'bubble';
+  } else if (pathname.startsWith('/syllabus/')) {
+    const slug = pathname.replace(/^\/syllabus\//, '').replace(/\/$/, '');
+    if (TITLE_BY_ID[slug]) {
+      targetId = slug;
+      mode = 'syllabus';
+    }
+  }
+
+  const paramMode = params.get('mode');
+  if (paramMode === 'bubble' || paramMode === 'syllabus') {
+    mode = paramMode;
+  }
+
+  const paramTarget = params.get('target');
+  if (paramTarget && TITLE_BY_ID[paramTarget]) {
+    targetId = paramTarget;
+  }
+
+  const paramScope = params.get('scope');
+  if (paramScope === 'core' || paramScope === 'balanced' || paramScope === 'full') {
+    scope = paramScope;
+  }
+
+  const paramYear = Number(params.get('year'));
+  if (Number.isInteger(paramYear) && paramYear >= 2008 && paramYear <= 2026) {
+    bubbleYear = paramYear;
+  }
+
+  return { mode, targetId, scope, bubbleYear };
+}
+
 function SyllabusCanvasApp() {
   const { fitView } = useReactFlow();
+  const initialUrl = useMemo(() => getInitialUrlState(), []);
 
-  const [mode, setMode] = useState<ExplorerMode>('syllabus');
-  const [selectedTargetId, setSelectedTargetId] = useState<string>('deadpool-wolverine-2024');
+  const [mode, setMode] = useState<ExplorerMode>(initialUrl.mode);
+  const [selectedTargetId, setSelectedTargetId] = useState<string>(initialUrl.targetId);
   const [inspectedTitleId, setInspectedTitleId] = useState<string | null>(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [hoveredEdgeId, setHoveredEdgeId] = useState<string | null>(null);
-  const [scope, setScope] = useState<SyllabusScope>('balanced');
-  const [bubbleYear, setBubbleYear] = useState<number>(2026);
+  const [scope, setScope] = useState<SyllabusScope>(initialUrl.scope);
+  const [bubbleYear, setBubbleYear] = useState<number>(initialUrl.bubbleYear);
   const [showInternalMcuOnMap, setShowInternalMcuOnMap] = useState<boolean>(false);
   const [watchedIds, setWatchedIds] = useState<Set<string>>(() => loadWatchedIds());
   const [tutorialOpen, setTutorialOpen] = useState<boolean>(() => shouldShowInitialTutorial());
   const [mobileTab, setMobileTab] = useState<MobileTab>('map');
+
+  // Keep shareable URL synced cleanly with current view state
+  useEffect(() => {
+    try {
+      const nextUrl =
+        mode === 'bubble'
+          ? `/bubble${bubbleYear !== 2026 ? `?year=${bubbleYear}` : ''}`
+          : `/syllabus/${selectedTargetId}${scope !== 'balanced' ? `?scope=${scope}` : ''}`;
+      if (window.location.pathname + window.location.search !== nextUrl) {
+        window.history.replaceState(null, '', nextUrl);
+      }
+    } catch {
+      // Ignore history API restrictions
+    }
+  }, [mode, selectedTargetId, scope, bubbleYear]);
 
   useEffect(() => {
     try {

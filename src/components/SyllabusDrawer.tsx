@@ -8,6 +8,7 @@ import {
   Layers,
   Link2,
   ListChecks,
+  Share2,
   SlidersHorizontal,
   Sparkles,
   X,
@@ -88,6 +89,17 @@ export function SyllabusDrawer({
 }: SyllabusDrawerProps) {
   const [tab, setTab] = useState<DrawerTab>('depth');
   const [hideWatched, setHideWatched] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const handleCopyShareLink = () => {
+    try {
+      navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  };
 
   const edgeFrom = selectedEdge ? titleById[selectedEdge.from] : null;
   const edgeTo = selectedEdge ? titleById[selectedEdge.to] : null;
@@ -268,17 +280,37 @@ export function SyllabusDrawer({
                 <p className="mt-0.5 text-xs text-slate-400">{targetTitle.tagline}</p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => onToggleWatched(targetTitle.id)}
-                className={`shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
-                  watchedIds.has(targetTitle.id)
-                    ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-200'
-                    : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
-                }`}
-              >
-                {watchedIds.has(targetTitle.id) ? '✓ Watched' : 'Mark Watched'}
-              </button>
+              <div className="flex shrink-0 flex-col items-end gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => onToggleWatched(targetTitle.id)}
+                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                    watchedIds.has(targetTitle.id)
+                      ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-200'
+                      : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
+                  }`}
+                >
+                  {watchedIds.has(targetTitle.id) ? '✓ Watched' : 'Mark Watched'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyShareLink}
+                  title="Copy shareable link to this syllabus"
+                  className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-slate-300 transition hover:border-slate-600 hover:text-white"
+                >
+                  {copiedLink ? (
+                    <>
+                      <Check className="h-3 w-3 text-emerald-400" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="h-3 w-3" />
+                      Share
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
 
             {/* Syllabus Stats Card */}
