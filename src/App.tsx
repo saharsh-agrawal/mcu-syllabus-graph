@@ -93,7 +93,7 @@ interface InitialUrlState {
 function getInitialUrlState(): InitialUrlState {
   const defaults: InitialUrlState = {
     mode: 'syllabus',
-    targetId: 'deadpool-wolverine-2024',
+    targetId: 'avengers-doomsday-2026',
     scope: 'balanced',
     bubbleYear: 2026,
   };

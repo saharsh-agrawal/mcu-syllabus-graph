@@ -23,11 +23,11 @@ interface TopBarProps {
 }
 
 const PRESETS = [
+  { id: 'avengers-doomsday-2026', label: 'Avengers: Doomsday' },
+  { id: 'spider-man-brand-new-day-2026', label: 'SM: Brand New Day' },
+  { id: 'daredevil-born-again-s2-2026', label: 'Born Again S2' },
   { id: 'deadpool-wolverine-2024', label: 'Deadpool & Wolverine' },
   { id: 'spider-man-nwh-2021', label: 'SM: No Way Home' },
-  { id: 'daredevil-born-again-s2-2026', label: 'Born Again S2' },
-  { id: 'spider-man-brand-new-day-2026', label: 'SM: Brand New Day' },
-  { id: 'avengers-doomsday-2026', label: 'Avengers: Doomsday' },
 ];
 
 const BUBBLE_MILESTONES = [

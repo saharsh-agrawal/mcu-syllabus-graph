@@ -13,7 +13,7 @@ const STEPS = [
     badge: '1 / 3 · Bidirectional Syllabus',
     title: 'One MCU Movie Pulls Decades Behind It',
     body: 'Most franchises only grow forward. The MCU grows backward too—pulling older non-MCU films (like 1998 Blade, Fox X-Men, Tobey/Andrew Spider-Man, and Netflix Daredevil) into its watch syllabus.',
-    tip: 'Start with the Focused Syllabus Tree (already loaded for Deadpool & Wolverine), or pick any movie from the top bar.',
+    tip: 'Start with the Focused Syllabus Tree (already loaded for Avengers: Doomsday), or pick any movie from the top bar.',
   },
   {
     icon: Layers,
@@ -21,7 +21,7 @@ const STEPS = [
     badge: '2 / 3 · Truncated vs. Full Tree',
     title: 'Control How Deep the Syllabus Goes',
     body: 'Chaining every indirect prequel quickly balloons to 60+ titles. Use Core for must-watch plot links, Recommended (default) for smart relevance-trimmed bridges, or Full Recursive for every ancestor.',
-    tip: 'Tap any card or connection line to inspect why it’s connected—your current tree stays intact until you click "Make Target".',
+    tip: 'Tap any card or connection line to inspect why it’s connected—your current tree stays intact until you click "Explore Its Syllabus".',
   },
   {
     icon: Clock,
